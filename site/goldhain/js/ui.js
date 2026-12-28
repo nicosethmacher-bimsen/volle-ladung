@@ -32,22 +32,22 @@ export function result(r){const h=r.hero,T={ok:'Quest geschafft',hurt:'Quest ges
 
 // ---- Schilder über Köpfen ----
 const lab=new Map();
-export function labels(proj,sel){const w=innerWidth,h=innerHeight,vis=new Set();
- for(const u of G.units){if(u.kind==='player')continue;const p=proj(u.x,u.y-(u.mode==='sit'?.3:0)+u.m.h*2.12,u.z);if(!p||p.x<-60||p.x>w+60||p.y<-40||p.y>h+40)continue;vis.add(u.id);
+export function labels(proj,eye){const w=innerWidth,h=innerHeight,vis=new Set();
+ for(const u of G.units){if(u.kind==='player')continue;const D0=Math.hypot(u.x-eye.x,u.z-eye.z);if(D0>(u.hero?24:15)||!G.sees(eye.x,eye.z,u.x,u.z))continue;const p=proj(u.x,u.m.root.position.y-(u.mode==='sit'?.3:0)+u.m.h*1.98,u.z);if(!p||p.x<-60||p.x>w+60||p.y<-160||p.y>h+40)continue;if(u.state==='bar'&&u.slot<4)p.y=Math.max(p.y,small()?190:150);vis.add(u.id);
   let e=lab.get(u.id);if(!e){e=el('lab');$('#labels').append(e);lab.set(u.id,e);e.k=''}
   const H=u.hero,bar=u.state==='bar',seek=u.state==='quest',front=bar&&u.slot<4,k=[u.name,H?.lvl,H?.hurt>0,bar&&u.order.join(),seek,front,H?.fed].join('|');
   if(k!==e.k){e.k=k;e.innerHTML=(bar?`<div class="ord${front?'':' wait'}">${u.order.map(o=>ic(o,front?26:18)).join('')}<i><u></u></i></div>`:seek?`<div class="ex">!</div>`:'')+`<div class="nm" style="color:${H?D.CLASSES[H.cls].c:u.kind==='helper'||u.kind==='bard'?'#9be27a':'#f5e9cf'}">${H?`<b>${H.lvl}</b>`:''}${esc(u.name||'')}${H?.hurt?' (verletzt)':''}</div>`}
   if(bar){const r=u.pat/u.max,b=e.querySelector('u');b.style.width=r*100+'%';b.style.background=r>.5?'#7ec850':r>.22?'#f0b02c':'#e2483d'}
-  const far=p.d>19&&!bar&&!seek;e.classList.toggle('far',far);e.style.transform=`translate(${p.x|0}px,${p.y|0}px) translate(-50%,-100%)`;e.style.zIndex=1000-(p.d*10|0)}
+  const far=p.d>11&&!bar&&!seek;e.classList.toggle('far',far);e.style.transform=`translate(${p.x|0}px,${p.y|0}px) translate(-50%,-100%)`;e.style.zIndex=1000-(p.d*10|0)}
  for(const[id,e]of lab)if(!vis.has(id)){e.remove();lab.delete(id)}}
-export function float(u,t,k){const p=U.proj?.(u.x,2.4,u.z);if(!p)return;const e=el('float '+k);e.textContent=t;e.style.left=p.x+'px';e.style.top=p.y+'px';$('#labels').append(e);setTimeout(()=>e.remove(),1400)}
-let pr='';export function prompt(t){const k=t?t.t:'';if(k===pr)return;pr=k;const p=$('#prompt');p.hidden=!t;if(t)p.innerHTML=`<kbd>E</kbd>${esc(t.t)}`}
+export function float(u,t,k){const p=U.proj?.(u.x,1.9,u.z);if(!p)return;const e=el('float '+k);e.textContent=t;e.style.left=p.x+'px';e.style.top=p.y+'px';$('#labels').append(e);setTimeout(()=>e.remove(),1400)}
+let pr='';export function prompt(t){const k=t?t.t:'';if(k===pr)return;pr=k;const p=$('#prompt');p.hidden=!t;if(t)p.innerHTML=`<kbd>E</kbd>${esc(t.t)}`;document.querySelector('#cross').classList.toggle('on',!!t)}
 
 // ---- Fenster ----
 export function open(n,arg){
  if(n==='quest'){U.hero=arg||(U.hero&&avail().includes(U.hero)?U.hero:avail()[0])||null;if(U.hero&&!U.q.touched)sug()}
- if(U.open===n&&!arg&&n!=='quest'&&n!=='schmiede')return close();if(n!=='schmiede')U.forge=null;U.open=n;if(n==='helden')U.sel=arg||U.sel;render();$('#win').hidden=false;$('#win .x').focus({preventScroll:true})}
-export function close(){U.open=null;U.forge=null;$('#win').hidden=true;nav()}
+ if(U.open===n&&!arg&&n!=='quest'&&n!=='schmiede')return close();if(n!=='schmiede')U.forge=null;U.open=n;if(n==='helden')U.sel=arg||U.sel;render();$('#win').hidden=false;U.onOpen?.();$('#win .x').focus({preventScroll:true})}
+export function close(){const was=U.open;U.open=null;U.forge=null;$('#win').hidden=true;nav();if(was)U.onClose?.()}
 const avail=()=>{const q=G.inQueue();return[...q,...G.S.heroes.filter(h=>!q.includes(h)&&G.canSend(h)&&G.unitOf(h))].filter(G.canSend)};
 const sug=()=>{const l=U.hero.lvl;U.q.t=Math.min(5,Math.floor((l-1)/10));U.q.amt=Math.max(4,Math.min(24,4+Math.round(((l-1)%10)/9*20)))};
 const nav=()=>{document.querySelectorAll('#bar [data-a]').forEach(b=>b.classList.toggle('on',b.dataset.a==='open:'+U.open))};
@@ -103,7 +103,7 @@ const ACT={open:n=>open(n),close,tray:i=>G.putBack(+i),hero:i=>{U.hero=H(i);sug(
  give:i=>open('quest',H(i)),best:i=>G.equipBest(H(i)),sel:i=>{const h=H(i);U.sel=U.sel===h?null:h;render()},eq:(h,i)=>G.equip(H(h),IT(i)),fire:i=>{if(U.fire===+i){U.fire=null;G.dismiss(H(i))}else{U.fire=+i;render()}},
  slot:k=>{U.c.slot=k;render()},kind:k=>{U.c.kind=k;render()},tier:i=>{U.c.t=+i;render()},forge(){if(G.payCraft(U.c.slot,U.c.kind,U.c.t)){U.forge={n:0,p:[],t:0,x:0};render()}},hit,fdone(){U.forge=null;render()},
  al:i=>{U.al=+i;render()},pbrew:k=>G.brewPot(k,U.al),brew:()=>G.brewStart(),buy:k=>G.buy(k),sell:i=>G.sell(IT(i)),up:k=>G.upgrade(k),
- reset(){if(U.rs){U.rs=0;close();U.onReset()}else{U.rs=1;render()}},sound(){const s=toggle();$('#snd').innerHTML=ic(s?'an':'aus',22);U.onSound?.(s)},zin:()=>U.zoom(-2.5),zout:()=>U.zoom(2.5)};
+ reset(){if(U.rs){U.rs=0;close();U.onReset()}else{U.rs=1;render()}},sound(){const s=toggle();$('#snd').innerHTML=ic(s?'an':'aus',22);U.onSound?.(s)},use:()=>U.use?.()};
 export function initUI(){
  $('#bar').innerHTML=NAV.map(([a,n,i,k])=>`<button data-a="open:${a}" aria-label="${n}">${ic(i,34)}<span>${n}</span><kbd>${k}</kbd></button>`).join('');
  $('#coin').innerHTML=ic('gold',24);$('#snd').innerHTML=ic(soundOn()?'an':'aus',22);

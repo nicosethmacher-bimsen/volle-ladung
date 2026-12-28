@@ -92,12 +92,12 @@ export function gearName(slot,kind,t){
 export const reqLvl=t=>Math.max(1,t*10-2);
 
 export const GOALS=[
- {t:'Bewirte 3 Gäste am Tresen',k:'served',n:3,g:20,h:'Nimm Bier, Brot oder Mett aus dem Regal und bring es dem Gast.'},
- {t:'Schicke einen Helden auf eine Quest',k:'sent',n:1,g:25,h:'Rechts am Questpult stehen Helden an.'},
- {t:'Lass eine Quest gelingen',k:'won',n:1,g:30,h:'Der Held kehrt durch das Portal im Hof zurück.'},
- {t:'Schmiede ein Ausrüstungsteil',k:'crafted',n:1,g:40,h:'Der Amboss steht im Hof. Du brauchst Erz, Leder oder Stoff.'},
+ {t:'Bewirte 3 Gäste am Tresen',k:'served',n:3,g:20,h:'Dreh dich zum Regal, nimm, was der Gast will, und gib es ihm über den Tresen.'},
+ {t:'Schicke einen Helden auf eine Quest',k:'sent',n:1,g:25,m:'desk',h:'Helden stehen am Questpult unter dem Wappen an.'},
+ {t:'Lass eine Quest gelingen',k:'won',n:1,g:30,m:'portal',h:'Der Held kehrt durch das Portal im Hof zurück. Der Hof liegt hinter der Seitentür.'},
+ {t:'Schmiede ein Ausrüstungsteil',k:'crafted',n:1,g:40,m:'forge',h:'Der Amboss steht im Hof. Du brauchst Erz, Leder oder Stoff.'},
  {t:'Rüste einen Helden aus',k:'equipped',n:1,g:30,h:'Öffne „Helden“ und lege ihm das Teil an.'},
- {t:'Braue einen Trank',k:'brewed',n:1,g:50,h:'Kräuter bekommst du über eine Kräuterquest.'},
+ {t:'Braue einen Trank',k:'brewed',n:1,g:50,m:'alch',h:'Kräuter bekommst du über eine Kräuterquest.'},
  {t:'Erreiche Tavernenstufe 5',k:'lvl',n:5,g:150,h:'Gäste und Quests bringen dir Ruf.'},
  {t:'Bringe einen Helden auf Stufe 20',k:'herolvl',n:20,g:400,h:'Gute Ausrüstung hält ihn am Leben.'},
  {t:'Bringe einen Helden auf Stufe 60',k:'herolvl',n:60,g:5000,h:'Die Drachenzinne wartet.'}];

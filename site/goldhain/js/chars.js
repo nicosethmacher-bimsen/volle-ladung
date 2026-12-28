@@ -21,12 +21,12 @@ export function makeChar(o){
  const skin=o.skin||pick(R.skin),hair=o.hair||pick(['#5a3218','#2c1c14','#c98a2f','#8c2f16','#d8d2c4']),c1=o.c1,c2=o.c2,boots=o.boots||'#4a2d1a',tr=o.trousers||'#5d4a35';
  const hip=.78,sh=1.36,fat=o.fat||1;
  const leg=s=>{const g=new Geo();g.add(cyl(.13*W,.1*W,.5,8),tr,[0,-.24,0]);g.add(cyl(.125*W,.14*W,.3,8),boots,[0,-.55,0]);g.add(box(.21*W,.16,.36,.06),boots,[0,-.7,.07]);if(o.plate)g.add(ball(.13*W,8),o.plate,[0,-.34,.05],[0,0,0],[1,.8,.8]);g.add(tor(.13*W,.025,6.3,10),o.trim||'#2f1d10',[0,-.41,0],[1.57,0,0]);const p=new THREE.Group();p.position.set(s*.15*W,hip,0);p.add(g.mesh());return p};
- const arm=s=>{const g=new Geo();g.add(cyl(.095*W,.085*W,.3,8),c1,[0,-.15,0]);g.add(cyl(.09*W,.115*W,.26,8),o.glove||skin,[0,-.38,0]);if(o.glove)g.add(tor(.105*W,.02,6.3,10),o.trim||'#2f1d10',[0,-.27,0],[1.57,0,0]);g.add(ball(.115*W,8),o.gloveHand?o.glove:skin,[0,-.55,.01],[0,0,0],[.9,1,1]);
+ const arm=s=>{const g=new Geo();g.add(ball(.125*W,12),c1,[0,-.01,0],[0,0,0],[1,.95,1],.1);g.add(cyl(.105*W,.09*W,.3,12),c1,[0,-.15,0]);g.add(cyl(.09*W,.115*W,.26,8),o.glove||skin,[0,-.38,0]);if(o.glove)g.add(tor(.105*W,.02,6.3,10),o.trim||'#2f1d10',[0,-.27,0],[1.57,0,0]);g.add(ball(.1*W,12),o.gloveHand?o.glove:skin,[0,-.55,.01],[0,0,0],[.9,1,1]);
   if(o.plate){g.add(ball(.2*W,10),o.plate,[s*.03,.03,0],[0,0,0],[1.1,.8,1.15]);g.add(tor(.17*W,.022,6.3,12),o.trim||'#f0c45a',[s*.05,-.04,0],[1.57,0,0])}
   else if(o.shoulder)g.add(ball(.16*W,8),o.shoulder,[s*.02,.02,0],[0,0,0],[1.1,.7,1.1]);
-  const p=new THREE.Group();p.position.set(s*(.31*W+.03),sh,0);p.add(g.mesh());return p};
+  const p=new THREE.Group();p.position.set(s*(.285*W+.02),sh,0);p.add(g.mesh());return p};
  const t=new Geo();
- t.add(cyl(.29*W,.23*W,.52,12),c1,[0,1.18,0],[0,0,0],[1,1,.72]);t.add(ball(.25*W,10),c1,[0,1.0,.02],[0,0,0],[1.02*fat,.85,.8*fat]);t.add(cyl(.25*W*fat**.6,.26*W*fat**.6,.1,12),o.belt||'#3a2414',[0,.88,.01],[0,0,0],[1,1,.8]);t.add(box(.12,.1,.05,.02),'#e9b84a',[0,.88,.215*W*fat**.6],[0,0,0]);
+ t.add(ball(.285*W,16),c1,[0,1.38,0],[0,0,0],[1,.32,.72],.05);t.add(cyl(.29*W,.23*W,.5,18),c1,[0,1.15,0],[0,0,0],[1,1,.72]);t.add(ball(.25*W,18),c1,[0,1.0,.02],[0,0,0],[1.02*fat,.85,.8*fat]);t.add(cyl(.25*W*fat**.6,.26*W*fat**.6,.1,12),o.belt||'#3a2414',[0,.88,.01],[0,0,0],[1,1,.8]);t.add(box(.12,.1,.05,.02),'#e9b84a',[0,.88,.215*W*fat**.6],[0,0,0]);
  t.add(cyl(.09*W,.12*W,.12,8),skin,[0,1.46,0]);
  if(o.robe){t.add(cyl(.25*W,.4*W,.74,14),c2,[0,.5,0],[0,0,0],[1,1,.85],.45);t.add(cyl(.402*W,.41*W,.06,14),o.trim||'#e9c060',[0,.15,0],[0,0,0],[1,1,.85])}
  else if(o.skirt){t.add(cyl(.25*W,.36*W,.32,12),c2,[0,.72,0],[0,0,0],[1,1,.85],.45)}
@@ -37,8 +37,8 @@ export function makeChar(o){
  if(o.quiver){t.add(cyl(.09,.07,.5,8),'#6b4022',[.1,1.2,-.26],[0,0,.4]);for(const k of[-.04,0,.04])t.add(cone(.03,.1,4),'#f2efe0',[-.03+k,1.5,-.26],[0,0,.4])}
  const torso=t.mesh();b.add(torso);
  const h=new Geo();
- h.add(ball(.2,12),skin,[0,.14,0],[0,0,0],[.95*Math.min(1.1,W),1.08,1],.15);h.add(ball(.13,8),skin,[0,.02,.08],[0,0,0],[1.05*Math.min(1.15,W),.75,.9],.1);h.add(ball(.045,6),skin,[0,.13,.21],[0,0,0],[1,1.15,1.1]);
- for(const s of[-1,1]){h.add(ball(.034,6),'#fffdf5',[s*.075,.18,.165]);h.add(ball(.019,6),o.race==='ork'?'#7a1f10':'#23303c',[s*.075,.18,.193]);h.add(box(.09,.024,.03,.008),o.race==='ork'?'#2c3a1c':hair,[s*.078,.235,.18],[0,0,s*-.18]);
+ h.add(ball(.2,20),skin,[0,.14,0],[0,0,0],[.95*Math.min(1.1,W),1.08,1],.15);h.add(box(.1,.022,.02,.008),'#8a3a30',[0,.045,.197]);h.add(ball(.13,16),skin,[0,.02,.08],[0,0,0],[1.05*Math.min(1.15,W),.75,.9],.1);h.add(ball(.042,12),skin,[0,.13,.21],[0,0,0],[1,1.15,1.1]);
+ for(const s of[-1,1]){h.add(ball(.034,12),'#fffdf5',[s*.075,.18,.165]);h.add(ball(.019,6),o.race==='ork'?'#7a1f10':'#23303c',[s*.075,.18,.193]);h.add(box(.09,.024,.03,.008),o.race==='ork'?'#2c3a1c':hair,[s*.078,.235,.18],[0,0,s*-.18]);
   if(o.race==='elf')h.add(cone(.045,.34,5),skin,[s*.3,.22,-.02],[0,0,-s*1.15]);else if(o.race==='ork')h.add(cone(.05,.2,5),skin,[s*.24,.18,-.01],[0,0,-s*1.3]);else h.add(ball(.05,6),skin,[s*.19,.13,0],[0,0,0],[.6,1,.8]);
   if(o.race==='ork')h.add(cone(.022,.1,5),'#f5ecd2',[s*.06,.06,.19])}
  if(o.beard){h.add(cone(.16,o.beard,8),hair,[0,.02-o.beard*.32,.11],[Math.PI+.12,0,0],[1.1,1,.7]);h.add(ball(.13,8),hair,[0,.03,.1],[0,0,0],[1.2,.7,.8]);h.add(box(.17,.045,.05,.02),hair,[0,.085,.2])}
@@ -46,8 +46,8 @@ export function makeChar(o){
  if(o.helm==='platte'){h.add(ball(.235,12),o.helmc,[0,.2,-.01],[0,0,0],[1,.95,1.05]);h.add(box(.045,.2,.05,.015),o.helmc,[0,.18,.23]);h.add(tor(.225,.025,6.3,14),o.trim||'#f0c45a',[0,.24,0],[1.57,0,0]);for(const s of[-1,1])h.add(cone(.04,.22,6),'#f3ead6',[s*.25,.36,0],[0,0,-s*.5])}
  else if(o.helm==='leder'){h.add(ball(.25,10),o.helmc,[0,.18,-.05],[0,0,0],[1,1.08,1]);h.add(cone(.13,.24,8),o.helmc,[0,.36,-.18],[-1,0,0])}
  else if(o.helm==='stoff'){h.add(cyl(.36,.38,.035,16),o.helmc,[0,.29,0],[-.1,0,0]);h.add(cone(.2,.46,10),o.helmc,[0,.52,-.03],[-.16,0,0]);h.add(tor(.19,.025,6.3,14),o.trim||'#f0c45a',[0,.33,0],[1.47,0,0])}
- else if(o.cap){h.add(ball(.22,10),o.cap,[0,.24,-.01],[0,0,0],[1,.62,1]);h.add(cyl(.215,.215,.05,12),o.cap,[0,.22,0]);}
- else if(!o.bald){h.add(ball(.215,10),hair,[0,.2,-.035],[0,0,0],[1.02,1,1]);if(o.long)h.add(box(.34,.42,.14,.06),hair,[0,.0,-.15]);if(o.race==='ork')h.add(cone(.07,.34,6),hair,[0,.42,-.1],[-.5,0,0])}
+ else if(o.cap){h.add(ball(.22,18),o.cap,[0,.24,-.01],[0,0,0],[1,.62,1]);h.add(cyl(.215,.215,.05,12),o.cap,[0,.22,0]);}
+ else if(!o.bald){h.add(ball(.215,18),hair,[0,.2,-.035],[0,0,0],[1.02,1,1]);if(o.long)h.add(box(.34,.42,.14,.06),hair,[0,.0,-.15]);if(o.race==='ork')h.add(cone(.07,.34,6),hair,[0,.42,-.1],[-.5,0,0])}
  const head=new THREE.Group();head.position.set(0,1.5,0);head.add(h.mesh());b.add(head);
  const L=leg(-1),RL=leg(1),aL=arm(-1),aR=arm(1);b.add(L,RL,aL,aR);
  // Waffe

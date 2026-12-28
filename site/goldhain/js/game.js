@@ -1,7 +1,7 @@
 // Spielregeln: Gäste, Helden, Quests, Handwerk
 import * as D from './data.js';
 import {clamp,rnd,ri,pick,menu,MENU,STATION_X,UPG} from './data.js';
-import {makeWorld,TABLES,PORTAL,FORGE,CAULDRON,DESK,KETTLE,gravePos} from './world.js';
+import {hill,makeWorld,TABLES,PORTAL,FORGE,CAULDRON,DESK,KETTLE,gravePos} from './world.js';
 import * as Ch from './chars.js';
 import {Geo} from './build.js';
 import {sfx} from './audio.js';
@@ -21,7 +21,7 @@ export const unlocked=()=>MENU.filter(m=>m.lvl<=S.lvl);
 export const price=id=>Math.round(menu(id).price*D.priceMult(S.lvl));
 
 // ---------- Wegfindung ----------
-const X0=-16,Z0=-9,CS=.5,GW=86,GH=88,grid=new Uint8Array(GW*GH);
+const X0=-16,Z0=-9,CS=.5,GW=86,GH=112,grid=new Uint8Array(GW*GH);
 const cell=(x,z)=>[clamp(Math.floor((x-X0)/CS),0,GW-1),clamp(Math.floor((z-Z0)/CS),0,GH-1)];
 const solid=(x,z)=>x<X0||z<Z0||x>=X0+GW*CS||z>=Z0+GH*CS||grid[Math.floor((z-Z0)/CS)*GW+Math.floor((x-X0)/CS)]===1;
 function block(x0,z0,x1,z1,r=.3){for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const x=X0+(i+.5)*CS,z=Z0+(j+.5)*CS;if(x>x0-r&&x<x1+r&&z>z0-r&&z<z1+r)grid[j*GW+i]=1}}
@@ -35,7 +35,7 @@ function buildGrid(){
  disc(CAULDRON.x,CAULDRON.z,1.1);block(CAULDRON.x+1.8,CAULDRON.z-.2,CAULDRON.x+4.2,CAULDRON.z+.8,.1);
  block(PORTAL.x-.2,PORTAL.z-4,26,PORTAL.z+4,.1);disc(PORTAL.x,PORTAL.z-2.6,1);disc(PORTAL.x,PORTAL.z+2.6,1);
  block(-14.1,12.5,-4.9,12.7,.1);block(-14.1,19.3,-4.9,19.5,.1);block(-14.1,12.5,-13.9,19.5,.1);
- for(const[x,z,r]of[[-3.4,9.6,.7],[-4.4,9.5,.7],[-3.9,10.3,.7],[12.4,-1.2,.7],[12.5,-2.3,.8],[12.3,6.4,.8],[4.2,9.5,.8],[2.6,11,.4],[-2.6,16,.4],[2.8,21.5,.4],[12.6,.4,.4],[19.4,7.2,.4],[4.6,12,.5]])disc(x,z,r)}
+ for(const[x,z,r]of[[-3.4,9.6,.7],[-4.4,9.5,.7],[-3.9,10.3,.7],[12.4,-1.2,.7],[12.5,-2.3,.8],[12.3,6.4,.8],[4.2,9.5,.8],[2.6,11,.4],[-2.6,16,.4],[2.8,21.5,.4],[12.6,.4,.4],[19.4,7.2,.4],[4.6,12,.5],[11,24,.8],[-10,25,.8],[24,14,.8],[-8.4,0,.35],[8.4,0,.3],[14.7,-4.1,.3],[20.4,-4.1,.3]])disc(x,z,r)}
 function freeCell(c){let[i,j]=c;if(!grid[j*GW+i])return c;for(let r=1;r<14;r++){let b=null,bd=1e9;for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){const a=i+x,q=j+y;if(a<0||q<0||a>=GW||q>=GH||grid[q*GW+a])continue;const d=x*x+y*y;if(d<bd){bd=d;b=[a,q]}}if(b)return b}return c}
 const los=(a,b)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(d/.2);for(let i=1;i<n;i++)if(solid(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n))return false;return true};
 export function findPath(x0,z0,x1,z1){
@@ -65,11 +65,11 @@ class Unit{
  remove(){this.dead=true;scene.remove(this.m.root);this.m.dispose();const i=units.indexOf(this);if(i>=0)units.splice(i,1)}
  remodel(m){m.root.position.copy(this.m.root.position);m.root.rotation.copy(this.m.root.rotation);scene.remove(this.m.root);this.m.dispose();this.m=m;scene.add(m.root)}
  hold(ids){this.m.hold.traverse(o=>o.geometry?.dispose());this.m.hold.clear();if(ids?.length){const g=new Geo();Ch.foodGeo(ids[0],g);this.m.hold.add(g.mesh())}}
- showTray(){const h=this.m.b;if(this.tm){h.remove(this.tm);this.tm.geometry.dispose();this.tm=null}if(this.tray.length){const g=new Geo();traygeo(g,this.tray);this.tm=g.mesh();this.tm.position.set(0,1.18,.62);h.add(this.tm)}}
+ showTray(){const h=this.m.b;if(this.tm){h.remove(this.tm);this.tm.geometry.dispose();this.tm=null}if(this.tray.length){const g=new Geo();trayGeo(g,this.tray);this.tm=g.mesh();this.tm.position.set(0,1.18,.62);h.add(this.tm)}}
 }
 import {cyl,tor} from './build.js';
-const traygeo=(g,t)=>{g.add(cyl(.46,.42,.05,18),'#b57c45');g.add(tor(.45,.03,6.3,20),'#d9a742',[0,.03,0],[1.57,0,0]);t.forEach((id,i)=>{const n=t.length,a=i/n*6.28,r=n>1?.27:0;Ch.foodGeo(id,g,Math.cos(a)*r,.03,Math.sin(a)*r)})};
-const floorY=(x,z)=>(x>-11.2&&x<11.2&&z>-8.2&&z<8.2)?.06:0;
+export const trayGeo=(g,t)=>{g.add(cyl(.46,.42,.05,18),'#b57c45');g.add(tor(.45,.03,6.3,20),'#d9a742',[0,.03,0],[1.57,0,0]);t.forEach((id,i)=>{const n=t.length,a=i/n*6.28,r=n>1?.27:0;Ch.foodGeo(id,g,Math.cos(a)*r,.03,Math.sin(a)*r)})};
+const floorY=(x,z)=>(x>-11.2&&x<11.2&&z>-8.2&&z<8.2)?.06:hill(x,z)-.03;
 
 // ---------- Belohnungen ----------
 export function gold(n,u){S.gold+=n;if(n>0){S.st.earned+=n;if(u)hooks.float(u,'+'+n,'gold');sfx.coin()}}
@@ -113,8 +113,8 @@ export function serve(u,by=player){
  stat('served');return true}
 function sit(u,t){const f=seats.filter(s=>!s.u);if(!f.length)return false;const s=pick(f);s.u=u;u.seat=s;u.state='sit';u.wait=t;u.go(s.x,s.z,()=>{u.mode='sit';u.y=.1},s.ry);return true}
 function stand(u){if(u.seat){u.seat.u=null;u.seat=null}u.mode='idle';u.y=0;u.hold()}
-function leave(u){stand(u);u.state='leave';u.want=undefined;u.go(rnd(-1.2,1.2),33,()=>u.remove())}
-function spawnGuest(){if(freeSlot()<0)return;const u=new Unit('guest',Ch.guestChar(),rnd(-1.5,1.5),31,{name:pick(['Bauer','Händler','Müller','Reisende','Jungbrauer','Kräuterfrau','Schäfer','Bergmann','Pilger','Fuhrmann']),sp:rnd(2.7,3.4)});if(!joinBar(u))u.remove()}
+function leave(u){stand(u);u.state='leave';u.want=undefined;u.go(rnd(-1.2,1.2),45.5,()=>u.remove())}
+function spawnGuest(){if(freeSlot()<0)return;const u=new Unit('guest',Ch.guestChar(),rnd(-1.5,1.5),45.5,{name:pick(['Bauer','Händler','Müller','Reisende','Jungbrauer','Kräuterfrau','Schäfer','Bergmann','Pilger','Fuhrmann']),sp:rnd(2.7,3.4)});if(!joinBar(u))u.remove()}
 
 // ---------- Helden ----------
 const qPos=i=>[DESK.x,-3.4+i*1.3];
@@ -151,7 +151,7 @@ function xp(h,q,f){const g=(80+q.ql*17)*(.7+q.amt/24*.5)*clamp(1+(q.ql-h.lvl)*.0
 function back(h){const u=heroUnit(h,PORTAL.x-.2,PORTAL.z,{ry:-Math.PI/2});u.state='back';u.go(PORTAL.x-3,PORTAL.z,()=>idleHero(u))}
 function idleHero(u){const h=u.hero;if(h.hurt){if(!sit(u,2)){u.state='hang';u.go(rnd(13,18),rnd(1.5,4.5))}return}
  if(!h.fed&&Math.random()<.85&&joinBar(u))return;if(joinQ(u))return;if(!sit(u,4)){u.state='hang';u.wait=4;u.go(rnd(13,18),rnd(1.5,4.5))}}
-function recruit(){const h=newHero(),u=heroUnit(h,rnd(-1,1),31);u.max=u.pat=150;if(!joinQ(u))u.remove();else hooks.log('sys',`${h.name}, ${D.CLASSES[h.cls].n} der Stufe ${h.lvl}, sucht eine Quest.`)}
+function recruit(){const h=newHero(),u=heroUnit(h,rnd(-1,1),45.5);u.max=u.pat=150;if(!joinQ(u))u.remove();else hooks.log('sys',`${h.name}, ${D.CLASSES[h.cls].n} der Stufe ${h.lvl}, sucht eine Quest.`)}
 
 // ---------- Handwerk ----------
 export const canPay=(r,t)=>Object.entries(r).every(([m,n])=>S.mats[m][t]>=n);
@@ -177,9 +177,12 @@ export function targets(){
  S.graves.slice(-18).forEach((g,i)=>{const[x,z]=gravePos(i);a.push({k:'g'+i,p:[x,.6,z],at:[x,z+1.1],r:.5,t:'Grabstein lesen',f:()=>hooks.toast('Hier ruht '+g.n,`${D.CLASSES[g.c].n}, Stufe ${g.l}. Gefallen: ${g.z}.`,'dead')})});
  for(const u of units){if(u.slot>=0&&u.slot<4&&u.state==='bar')a.push({k:'u'+u.id,u,p:[u.x,1.2,u.z],at:[slotPos(u.slot)[0],-5.35],r:.7,t:`${u.name} bedienen`,f:()=>serve(u)});else if(u.hero)a.push({k:'u'+u.id,u,p:[u.x,1.2,u.z],at:u.state==='quest'?[DESK.x-(0),DESK.z-1.1]:[u.x,u.z+1.1],r:.7,t:`${u.name}: Quest vergeben`,f:()=>hooks.open('quest',u.hero)})}
  return a}
-export function nearest(){let b=null,bs=2.1;for(const t of targets()){const d=Math.hypot(t.at[0]-player.x,t.at[1]-player.z);if(d>1.7)continue;const dx=t.p[0]-player.x,dz=t.p[2]-player.z,l=Math.hypot(dx,dz)||1,f=(dx*Math.sin(player.ry)+dz*Math.cos(player.ry))/l,s=d+1-f*1.0;if(s<bs){bs=s;b=t}}return b}
 export function use(t){player.go(t.at[0],t.at[1],()=>{player.want=Math.atan2(t.p[0]-player.x,t.p[2]-player.z);t.f()})}
-export function moveKeys(dx,dz,dt){const u=player;u.stop();u.want=undefined;u.keys=true;const s=u.sp*dt,nx=u.x+dx*s,nz=u.z+dz*s;if(!solid(nx,u.z)||solid(u.x,u.z))u.x=clamp(nx,-15.5,26);if(!solid(u.x,nz)||solid(u.x,u.z))u.z=clamp(nz,-8.9,34);u.turn(Math.atan2(dx,dz),dt)}
+export function moveKeys(dx,dz,dt){const u=player;u.stop();u.want=undefined;u.keys=true;const s=u.sp*dt,nx=u.x+dx*s,nz=u.z+dz*s;if(!solid(nx,u.z)||solid(u.x,u.z))u.x=clamp(nx,-15.5,26);if(!solid(u.x,nz)||solid(u.x,u.z))u.z=clamp(nz,-8.9,40)}
+// Nicht durch Leute hindurchlaufen
+export function bump(){const p=player;for(const u of units){if(u===p||u.kind==='helper'||u.mode==='sit')continue;const dx=p.x-u.x,dz=p.z-u.z,d=Math.hypot(dx,dz);if(d<.7&&d>.01){const x=u.x+dx/d*.7,z=u.z+dz/d*.7;if(!solid(x,z)){p.x=x;p.z=z}}}}
+// Freie Sicht durch die Türen, sonst verdecken Wände
+export function sees(x0,z0,x1,z1){const c=(a,b,w)=>(a-w)*(b-w)<0?(w-a)/(b-a):-1;for(const w of[-8.2,8.2]){const t=c(z0,z1,w);if(t>=0){const x=x0+(x1-x0)*t;if(Math.abs(x)<11.2&&!(w>0&&Math.abs(x)<1.6))return false}}for(const w of[-11.2,11.2]){const t=c(x0,x1,w);if(t>=0){const z=z0+(z1-z0)*t;if(Math.abs(z)<8.2&&!(w>0&&z>1.5&&z<4.5))return false}}return true}
 
 // ---------- Takt ----------
 function helperAI(u,dt){
@@ -206,14 +209,14 @@ export function tick(dt){
  for(const h of helpers)helperAI(h,dt);
  player.keys=false}
 export const inQueue=()=>qq.map(u=>u.hero);
-export function boot(low){W=makeWorld(low);scene=W.scene;player=new Unit('player',Ch.keeperChar(),0,-5.4,{sp:5.4,ry:0,want:0,name:'Du'});reset(fresh())}
+export function boot(low){W=makeWorld(low);scene=W.scene;player=new Unit('player',Ch.keeperChar(),0,-5.4,{sp:4.7,ry:0,want:0,name:'Du'});reset(fresh())}
 export function reset(s){
  for(const u of[...units])if(u!==player)u.remove();helpers=[];bard=null;slots=Array(8).fill(null);qq=[];seats=[];player.stop();player.x=0;player.z=-5.4;player.tray=[];player.showTray();
- const f=fresh();S={...f,...s,upg:{...f.upg,...s.upg},st:{...f.st,...s.st},stock:{...f.stock,...s.stock},pots:{...f.pots,...s.pots},mats:{...f.mats,...s.mats}};tGuest=1;tHero=S.heroes.length?20:9;
+ const f=fresh();S={...f,...s,upg:{...f.upg,...s.upg},st:{...f.st,...s.st},stock:{...f.stock,...s.stock},pots:{...f.pots,...s.pots},mats:{...f.mats,...s.mats}};tGuest=1;tHero=S.heroes.length?20:4;
  applyUpg();showStations();W.graves(S.graves.slice(-18));
  // Zeit läuft auch weiter, während das Spiel zu ist
  const away=S.at?clamp((Date.now()-S.at)/1000,0,1e6):0;for(const q of S.quests){q.go=true;q.rem=Math.max(1+Math.random()*4,q.rem-away)}
  for(const h of S.heroes){h.hurt=Math.max(0,(h.hurt||0)-away);if(S.quests.some(q=>q.hero===h.id))continue;const u=heroUnit(h,rnd(-1,1),rnd(9,12));idleHero(u)}
- for(let i=0;i<2;i++){spawnGuest();const u=units[units.length-1];if(u.kind==='guest'){u.z=11+i*3;u.go(...slotPos(u.slot),null,Math.PI)}}}
+ for(let i=0;i<2;i++){spawnGuest();const u=units[units.length-1];if(u.kind==='guest'){u.z=5+i*3;u.go(...slotPos(u.slot),null,Math.PI)}}}
 export function away(sec){for(const q of S.quests)if(q.go)q.rem=Math.max(.5,q.rem-sec);if(S.brew)S.brew.rem=Math.max(.5,S.brew.rem-sec);for(const h of S.heroes)if(h.hurt)h.hurt=Math.max(.5,h.hurt-sec)}
 export const pack=()=>{const s=JSON.parse(JSON.stringify(S));for(const id of player.tray)s.stock[id]=(s.stock[id]||0)+1;for(const h of helpers)for(const id of h.tray)s.stock[id]=(s.stock[id]||0)+1;s.at=Date.now();return s};

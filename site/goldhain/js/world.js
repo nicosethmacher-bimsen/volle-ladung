@@ -6,7 +6,7 @@ import {foodGeo} from './chars.js';
 const H=Math.PI/2;
 export const TABLES=[[-7.5,1.6],[-3.4,1.6],[3.9,1.6],[-7.5,5.5],[-3.4,5.5],[5.2,5.6]];
 export const PORTAL={x:22,z:3},FORGE={x:16.6,z:-5},CAULDRON={x:14.6,z:9.6},DESK={x:8.5,z:-5},KETTLE={x:-9.7,z:-5.6};
-const hill=(x,z)=>{const r=Math.hypot(x-4,z-8);const s=clamp((r-34)/50,0,1);return s*s*(16+7*Math.sin(x*.07)+6*Math.cos(z*.06+x*.03))};
+export const hill=(x,z)=>{const r=Math.hypot(x-4,z-8);const s=clamp((r-34)/50,0,1);return s*s*(16+7*Math.sin(x*.07)+6*Math.cos(z*.06+x*.03))};
 const pathD=(x,z)=>{let d=z>7?Math.abs(x+Math.sin(z*.16)*1.4*clamp((z-14)/10,0,1)):99;if(x>10&&x<24)d=Math.min(d,Math.abs(z-3)+.2);if(x>12&&x<18.5&&z>-7&&z<11)d=Math.min(d,Math.abs(x-15.5)*.9);return d};
 function glowTex(){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(255,255,255,.42)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)}
 export function makeWorld(low){
@@ -41,7 +41,7 @@ export function makeWorld(low){
   const open=(u,m=0)=>gaps.some(g=>u>g[0]-m&&u<g[1]+m);
   for(let r=0;r<3;r++)for(let u=from+(r%2?.0:.35);u<to;u+=.72)if(!open(u,.25))put(S,box(.7,.31,.52,.07),pick(['#9a8f80','#857b6e','#a89c8a','#8f8272']),u,.16+r*.31,0,1,0,.12);
   for(let u=from;u<=to+.01;u+=2.2){const mid=u+1.1;if(!open(u,.1))put(U,cube(.26,3.4,.34),TIM,u,2.6);if(u+2.2<=to+.01&&!open(mid,.8)){put(U,cube(2.1,3.2,.2),pick(PL),mid,2.6,0,1,0);const k=Math.round(u*3+pos*2)&3;if(k!==1){put(U,cube(.2,2.2,.3),TIM,mid,1.75,k===2?.85:-.85)}else{put(U,cube(1.2,1.4,.26),TIM,mid,2.7);W.push([ax,pos,mid,nx,nz])}}}
-  put(U,cube(len+.4,.26,.4),TIM,(from+to)/2,1.02,0,1);put(U,cube(len+.4,.28,.42),TIM,(from+to)/2,4.25);
+  {let a=from-.2;for(const g of[...gaps,[to+.2,0]]){put(U,cube(g[0]-a,.26,.4),TIM,(a+g[0])/2,1.02);a=g[1]}}put(U,cube(len+.4,.28,.42),TIM,(from+to)/2,4.25);
   for(const g of gaps){put(U,cube(g[1]-g[0]+.5,.34,.5),TIM,(g[0]+g[1])/2,3.5);put(U,cube(g[1]-g[0],.6,.2),PL[0],(g[0]+g[1])/2,3.95);for(const e of g)put(U,cube(.3,3.3,.5),TIM,e,1.7)}
   const m=U.mesh();scene.add(m);const w={m,ax,pos,s:ax==='x'?nz:nx};walls.push(w);return w};
  const W=[];
@@ -77,6 +77,13 @@ export function makeWorld(low){
  // Questpult + Tafel
  I.add(box(2.6,1.0,.8,.05),'#7a3f26',[DESK.x,.55,DESK.z]);I.add(box(2.9,.12,1.1,.04),'#b57c45',[DESK.x,1.1,DESK.z]);I.add(box(.8,.02,.55,.005),'#f7e8c0',[DESK.x-.3,1.18,DESK.z],[0,.2,0],1,0);I.add(box(.6,.1,.45,.03),'#4d6a86',[DESK.x+.75,1.21,DESK.z+.05],[0,-.3,0]);I.add(cyl(.07,.09,.12,8),'#22252b',[DESK.x+.25,1.22,DESK.z-.25]);I.add(cone(.03,.42,5),'#fffaf0',[DESK.x+.3,1.45,DESK.z-.25],[0,0,.3]);
  I.add(box(2.8,1.7,.12,.04),'#6b4022',[8.5,1.95-.4,-7.75]);for(let i=0;i<9;i++)I.add(cube(.5,.42,.02),pick(['#f7e8c0','#ecd6a0','#fff3d6']),[7.5+(i%3)*.95+rnd(-.1,.1),1.1+(i/3|0)*.5,-7.67],[0,0,rnd(-.12,.12)],1,0);
+ // Decke, Balken, Dach, Kronleuchter
+ {const c=new Geo();for(let z=-8;z<8;z+=.64)c.add(cube(22.4,.08,.62),pick(['#7a4e2b','#6f4526','#845632']),[0,4.42,z+.32],[0,0,0],1,0,.1);for(let x=-8.4;x<=8.5;x+=2.8)c.add(cube(.3,.34,16.2),TIM,[x,4.22,0],[0,0,0],1,.35);c.add(cube(22.2,.3,.34),TIM,[0,3.96,0],[0,0,0],1,.35);for(const x of[-8.4,8.4]){c.add(cube(.34,3.9,.34),TIM,[x,1.98,0]);for(const k of[-1,1])c.add(cube(.2,1.3,.2),TIM,[x+k*.42,3.5,0],[0,0,-k*.75])}scene.add(c.mesh());
+  const r=new Geo(),an=Math.atan(4.8/9.3),L=Math.hypot(4.8,9.3),nr=15;for(const s of[-1,1])for(let i=0;i<nr;i++){const t=(i+.5)/nr;for(let x=-12.1;x<12.1;x+=.68)r.add(cube(.66,.1,L/nr*1.35),pick(['#a8452c','#b8553a','#93391f','#b04a30']),[x+.34+(i%2)*.2,4.42+4.8*t+(i%2)*.02,s*9.3*(1-t)],[s*(an+.05),0,0],1,.15,.06)}
+  r.add(cube(25,.24,.5),'#7d2f1c',[0,9.3,0]);const sh=new THREE.Shape();sh.moveTo(-8.6,0);sh.lineTo(8.6,0);sh.lineTo(0,4.5);const pg=new THREE.ExtrudeGeometry(sh,{depth:.2,bevelEnabled:false});pg.computeBoundingBox();for(const s of[-1,1]){r.add(pg,'#ead3a4',[s*11.2-.1,4.4,0],[0,H,0],1,.15);for(const z of[-5,-2.5,0,2.5,5])r.add(cube(.34,4.3*(1-Math.abs(z)/8.6),.24),TIM,[s*11.2,4.45+2.15*(1-Math.abs(z)/8.6),z])}
+  r.add(box(1.3,5.6,1.7,.1),'#857b6e',[-10.4,7.2,3.6]);r.add(box(1.6,.3,2,.06),'#6f665b',[-10.4,10,3.6]);scene.add(r.mesh());
+  for(const[x,z]of[[-5.4,2.6],[5,2.6]]){I.add(tor(.8,.06,6.3,22),'#5b3519',[x,3.1,z],[H,0,0]);I.add(cube(1.6,.07,.09),'#5b3519',[x,3.1,z]);I.add(cube(.09,.07,1.6),'#5b3519',[x,3.1,z]);I.add(cyl(.025,.025,1.1,5),'#3d3a44',[x,3.65,z]);for(let k=0;k<6;k++){const a=k*1.047,X=x+Math.cos(a)*.8,Z=z+Math.sin(a)*.8;I.add(cyl(.045,.045,.18,6),'#fff2d0',[X,3.24,Z]);Lm.add(cone(.035,.13,6),'#ffcf5e',[X,3.4,Z])}halo(x,3.35,z,'#ffb04a',3.2,.4)}
+  for(const[x,y,z,i]of low?[[0,3.3,1,60]]:[[-5.4,3.2,2,34],[5,3.2,2,34],[-1,3.5,-6,11]]){const l=new THREE.PointLight('#ffc27a',i,17,1.6);l.position.set(x,y,z);scene.add(l)}}
  const interior=[S.mesh(),I.mesh()];scene.add(...interior);
  // ---- Hof ----
  const O=new Geo();
@@ -113,6 +120,8 @@ export function makeWorld(low){
  for(let x=-14;x<=-5;x+=.9)for(const z of[12.6,19.4])O.add(box(.14,.85,.08,.02),'#7a5230',[x,.4,z]);for(let z=12.6;z<=19.4;z+=.9)O.add(box(.08,.85,.14,.02),'#7a5230',[-14,.4,z]);O.add(box(9,.08,.06,.02),'#6b4022',[-9.5,.55,12.6]);O.add(box(9,.08,.06,.02),'#6b4022',[-9.5,.55,19.4]);
  O.add(box(.8,.35,.8,.08),'#a39ba6',[-13,.17,13.7]);O.add(box(.3,1.6,.3,.05),'#b5adb8',[-13,1.1,13.7]);O.add(box(1,.26,.28,.05),'#b5adb8',[-13,1.45,13.7]);
  for(const[x,z]of[[2.6,11],[-2.6,16],[2.8,21.5],[12.6,.4],[19.4,7.2]]){O.add(cyl(.07,.1,2.5,7),'#4a3524',[x,1.25,z]);O.add(box(.42,.09,.42,.02),'#4a3524',[x,2.95,z]);O.add(cube(.34,.05,.34),'#4a3524',[x,2.5,z]);Lm.add(cube(.24,.36,.24),'#ffd473',[x,2.72,z],[0,0,0],1,0);halo(x,2.72,z,'#ffb84a',2.2,.55)}
+ // Weidezaun ums Gelände
+ {const post=(x,z)=>O.add(box(.16,1.15,.16,.03),'#7a5230',[x,.5+hill(x,z),z]);for(const X of[-15.9,26.4]){for(let z=-9;z<=40;z+=2.4)post(X,z);for(const y of[.45,.85])O.add(cube(.07,.12,49.5),'#8a6038',[X,y,15.5])}for(const[a,b,z]of[[-15.9,-2.6,40.4],[2.6,26.4,40.4],[-15.9,-11.6,-9.2],[11.6,26.4,-9.2]]){for(let x=a;x<=b;x+=2.2)post(x,z);for(const y of[.45,.85])O.add(cube(b-a,.12,.07),'#8a6038',[(a+b)/2,y,z])}}
  // Schild
  O.add(cyl(.12,.15,3.9,8),TIM,[4.6,1.95,12]);O.add(box(2.6,.16,.16,.03),TIM,[3.6,3.6,12]);
  {const c=document.createElement('canvas');c.width=512;c.height=320;const x=c.getContext('2d');const draw=()=>{x.fillStyle='#7a2f22';x.fillRect(0,0,512,320);x.strokeStyle='#f0c45a';x.lineWidth=14;x.strokeRect(16,16,480,288);x.fillStyle='#ffe2a0';x.textAlign='center';x.font='700 104px "Grenze Gotisch",serif';x.fillText('Goldhain',256,140);x.font='600 82px "Grenze Gotisch",serif';x.fillText('Brauerei',256,238);t.needsUpdate=true};const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;draw();document.fonts?.load('700 90px "Grenze Gotisch"').then(draw).catch(()=>{});const m=new THREE.Mesh(new THREE.BoxGeometry(2.3,1.44,.12),[0,0,0,0,1,1].map(k=>k?new THREE.MeshStandardMaterial({map:t,roughness:.8}):new THREE.MeshStandardMaterial({color:'#5b3519'})));m.position.set(3.3,2.7,12);m.castShadow=true;scene.add(m);ups.push(t=>m.rotation.x=Math.sin(t*1.1)*.05)}
@@ -123,7 +132,7 @@ export function makeWorld(low){
  scene.add(O.mesh());scene.add(Lm.mesh(glow,false,false));
  // Bäume
  const spots=[];for(let i=0;i<900&&spots.length<(low?90:150);i++){const a=rnd(6.3),r=rnd(18,78),x=4+Math.sin(a)*r,z=6+Math.cos(a)*r;if((x>-17&&x<28&&z>-13&&z<34)||pathD(x,z)<4||[[-24,2],[-20,-17],[0,-24],[20,-20],[33,-6],[31,20]].some(h=>Math.hypot(h[0]-x,h[1]-z)<7)||spots.some(s=>Math.hypot(s[0]-x,s[1]-z)<3))continue;spots.push([x,z])}
- spots.push([-13.5,-10.5],[13.5,-11.5],[27,-4],[27,11],[-14.8,9.5],[11,24],[-10,25],[24,14]);
+ spots.push([-13.5,-10.5],[13.5,-11.5],[27,-4],[27,11],[-18.5,9.5],[11,24],[-10,25],[24,14]);
  for(let v=0;v<3;v++){const g=new Geo(),cs=[['#f0b02c','#e59a22','#ffcf52'],['#e2852a','#d9701f','#f5a83a'],['#d8b83a','#b9a52f','#f2d85a']][v];g.add(cyl(.2,.38,3.2,7),v===2?'#e6dcc6':'#6b4527',[0,1.6,0],[.04,0,.05],1,.35);for(let i=0;i<8;i++){const a=i*2.4,r=i?1.25:0;g.add(ico(i?rnd(1.05,1.5):1.7,1),cs[i%3],[Math.cos(a)*r,3.7+(i%3)*.75+(i?0:.9),Math.sin(a)*r],[i,i,0],[1,.86,1],.42)}
   const mine=spots.filter((_,i)=>i%3===v),m=new THREE.InstancedMesh(g.geometry(),mat,mine.length),o=new THREE.Object3D();mine.forEach(([x,z],i)=>{o.position.set(x,hill(x,z)-.1,z);o.rotation.y=rnd(6);o.scale.setScalar(rnd(.95,1.7));o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;scene.add(m)}
  // Gras
@@ -139,9 +148,8 @@ export function makeWorld(low){
    for(const s of parts){const u=s.userData;u.p=(u.p+dt*.35)%1;u.a+=dt*1.1;const r=u.r*(1+u.p*.4);s.position.set(px-.2-u.p*2.2,2.3+Math.sin(u.a)*r,pz+Math.cos(u.a)*r);s.material.opacity=.8*Math.sin(u.p*3.14);s.material.color.copy(pu.c.value)}
    const f=Math.sin(t*11)*.12+Math.sin(t*17.3)*.1;fl.intensity=26*(1+f);fire.scale.setScalar(4.2*(1+f*.5));fg.intensity=20*(1-f);forgeGlow.scale.setScalar(3.6*(1-f*.6));cg.scale.setScalar(2.6+Math.sin(t*2.2)*.3);
    brewLight.material.opacity=brewing?.65+f:.2;for(const s of steam){const p=(s.userData.p+t*.16)%1;s.position.set(KETTLE.x-1.1+Math.sin(t+p*9)*.15,3.3+p*2.2,KETTLE.z);s.scale.setScalar(.5+p*1.5);s.material.opacity=brewing?.4*Math.sin(p*3.14):0}
-   ld.forEach((l,i)=>{l[1]-=dt*.75;l[0]+=dt*(.5+Math.sin(t+l[3])*.6);if(l[1]<0){l[1]=11;l[0]=rnd(-26,32)}lo.position.set(l[0],l[1],l[2]);lo.scale.setScalar(lo.position.distanceToSquared(cam.position)<30?0:1);lo.rotation.set(t*1.4+l[3],l[3],t+l[3]);lo.updateMatrix();leaf.setMatrixAt(i,lo.matrix)});leaf.instanceMatrix.needsUpdate=true;
-   for(const w of walls){const c=w.ax==='x'?cam.position.z:cam.position.x;w.m.visible=w.s>0?c<w.pos+.5:c>w.pos-.5}
-   for(const u of ups)u(t);
+   ld.forEach((l,i)=>{l[1]-=dt*.75;l[0]+=dt*(.5+Math.sin(t+l[3])*.6);if(l[1]<0){l[1]=11;l[0]=rnd(-26,32)}lo.position.set(l[0],l[1],l[2]);lo.scale.setScalar(lo.position.distanceToSquared(cam.position)<2||(Math.abs(l[0])<11.8&&Math.abs(l[2])<9.6)?0:1);lo.rotation.set(t*1.4+l[3],l[3],t+l[3]);lo.updateMatrix();leaf.setMatrixAt(i,lo.matrix)});leaf.instanceMatrix.needsUpdate=true;
+    for(const u of ups)u(t);
   }}}
 const RED=new THREE.Color('#ff3b2a');const TCOLs=i=>['#d08a55','#a9b2ba','#dfe8f2'][i];
 export const gravePos=i=>[-12.4+(i%6)*1.35+(i>5?0:.6),14.4+Math.floor(i/6)*2.1];

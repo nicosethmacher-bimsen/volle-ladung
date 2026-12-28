@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><title>Goldhain Brauerei</title>
-<meta name="claude:search" content="Goldhain Brauerei ist ein 3D-Fantasy-Spiel im Browser, in dem man eine Taverne führt. Man bewirtet Gäste mit Bier, Brot, Mett und Wein, schreibt Quests aus, schickt Helden durch ein Portal, schmiedet Ausrüstung und braut Tränke. Helden steigen von Stufe 1 bis 60 auf und können dauerhaft sterben. Goldener Herbstwald, Fachwerk und Pergamentfenster. Genre: Tavernen-Tycoon, Gildenverwaltung, RPG, Wirtschaftssimulation.">
+<meta name="claude:search" content="Goldhain Brauerei ist ein 3D-Fantasy-Spiel in Ego-Perspektive im Browser, in dem man eine Taverne führt. Man bewirtet Gäste mit Bier, Brot, Mett und Wein, schreibt Quests aus, schickt Helden durch ein Portal, schmiedet Ausrüstung und braut Tränke. Helden steigen von Stufe 1 bis 60 auf und können dauerhaft sterben. Goldener Herbstwald, Fachwerk und Pergamentfenster. Genre: Tavernen-Tycoon, Gildenverwaltung, RPG, Wirtschaftssimulation.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="css/ui.css">
@@ -11,10 +11,11 @@
 <div id="game">
  <div id="labels"></div>
  <div id="hud" class="fr"><div id="lvl" title="Tavernenstufe">1</div><div><h2>Goldhain Brauerei</h2><div id="rep"><i></i><span></span></div></div><div id="purse"><span id="coin"></span><span id="gold">0</span></div></div>
- <div id="sys"><button class="zoom" data-a="zin" aria-label="Näher heran">+</button><button class="zoom" data-a="zout" aria-label="Weiter weg">−</button><button id="snd" data-a="sound" aria-label="Ton an oder aus"></button></div>
+ <div id="sys"><button id="snd" data-a="sound" aria-label="Ton an oder aus"></button></div>
  <div id="track"><div id="goal"></div><div id="runs"></div><div id="brew" hidden></div></div>
  <div id="chat" aria-live="off"></div>
- <div id="dock"><div id="prompt" hidden></div><div id="tray" aria-label="Dein Tablett"></div><div id="bar" class="fr"></div></div>
+ <div id="dock"><button id="prompt" data-a="use" hidden></button><div id="tray" aria-label="Dein Tablett"></div><div id="bar" class="fr"></div></div>
+ <div id="cross"></div><div id="mark" hidden></div><div id="hint" hidden></div><div id="joy"><i></i></div>
  <div id="results"></div><div id="toasts" role="status"></div>
  <div id="win" hidden role="dialog" aria-labelledby="wt"><header><h2 id="wt"></h2><button class="x" data-a="close" aria-label="Schließen">×</button></header><div id="body"></div></div>
 </div>
