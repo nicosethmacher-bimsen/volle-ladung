@@ -95,7 +95,7 @@ const stat=(k,n=1)=>{S.st[k]+=n;goal()};
 export function take(id,u=player){
  if(!unlocked().some(m=>m.id===id))return no('Das steht noch nicht auf deiner Karte.');
  if(u===player&&player.tray.length>=trayMax())return no('Dein Tablett ist voll.');
- if(!(S.stock[id]>0)){if(u===player){no(`${menu(id).n} ist aus. ${id==='bier'?(S.brew?'Der Sud kocht noch.':S.hops?'Ich setze einen neuen Sud an.':'Schick einen Helden nach Hopfen.'):'Schick einen Helden, der Nachschub holt: '+menu(id).g+'.'}`);if(id==='bier'&&!S.brew&&S.hops>0)brewStart()}return false}
+ if(!(S.stock[id]>0)){if(u===player){no(`${menu(id).n} ist aus. ${id==='bier'?(S.brew?'Der Sud kocht noch.':S.hops?'Setz am Braukessel einen neuen Sud an.':'Schick einen Helden nach Hopfen.'):'Schick einen Helden, der Nachschub holt: '+menu(id).g+'.'}`);}return false}
  S.stock[id]--;u.tray.push(id);u.showTray();if(u===player){sfx.take();hooks.refresh('hud')}return true}
 export function putBack(i){const id=player.tray.splice(i,1)[0];if(id)S.stock[id]=(S.stock[id]||0)+1;player.showTray();hooks.refresh('hud')}
 const no=t=>{sfx.no();hooks.toast('',t,'no');return false};
@@ -198,6 +198,10 @@ export function targets(){
  S.graves.slice(-18).forEach((g,i)=>{const[x,z]=gravePos(i);a.push({k:'g'+i,p:[x,.6,z],at:[x,z+1.1],r:.5,t:'Grabstein lesen',f:()=>hooks.toast('Hier ruht '+g.n,`${D.CLASSES[g.c].n}, Stufe ${g.l}. Gefallen: ${g.z}.`,'dead')})});
  for(const u of units){if(u.slot>=0&&u.slot<4&&u.state==='bar')a.push({k:'u'+u.id,u,p:[u.x,1.2,u.z],at:[slotPos(u.slot)[0],-5.35],r:.7,t:`${u.name} bedienen`,f:()=>serve(u)});else if(u.hero?.hurt)a.push({k:'u'+u.id,u,p:u.mode==='lie'?[u.bed.b.x,u.y,u.bed.b.z]:[u.x,1.2,u.z],at:u.bed?u.bed.b.s:[u.x,u.z+1.1],r:.6,t:`${u.name} erholt sich noch ${Math.ceil(u.hero.hurt)} Sek. (Heiltrank geben)`,f:()=>healPot(u.hero)});else if(u.hero)a.push({k:'u'+u.id,u,p:[u.x,1.2,u.z],at:u.state==='quest'?[DESK.x-(0),DESK.z-1.1]:[u.x,u.z+1.1],r:.7,t:`${u.name}: Quest vergeben`,f:()=>hooks.open('quest',u.hero)})}
  return a}
+// Handwerk geht nur direkt an der Station
+export const SPOT={forge:['Amboss',FORGE.x-.3,FORGE.z],alch:['Trankkessel',CAULDRON.x,CAULDRON.z],juw:['Juweliertisch',JEWEL.x,JEWEL.z],kettle:['Braukessel',KETTLE.x,KETTLE.z]};
+export const dist=k=>Math.hypot(SPOT[k][1]-player.x,SPOT[k][2]-player.z);
+export const atSpot=k=>dist(k)<3.9;
 export function use(t){player.go(t.at[0],t.at[1],()=>{player.want=Math.atan2(t.p[0]-player.x,t.p[2]-player.z);t.f()})}
 export function moveKeys(dx,dz,dt){const u=player;u.stop();u.want=undefined;u.keys=true;const s=u.sp*dt,nx=u.x+dx*s,nz=u.z+dz*s;if(!solid(nx,u.z)||solid(u.x,u.z))u.x=clamp(nx,-15.5,26);if(!solid(u.x,nz)||solid(u.x,u.z))u.z=clamp(nz,-8.9,40)}
 // Nicht durch Leute hindurchlaufen
