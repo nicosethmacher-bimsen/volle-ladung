@@ -57,8 +57,8 @@ export const RACES={
 export const heroName=r=>pick(RACES[r].a)+pick(RACES[r].b);
 
 export const UPG={
- held:{lv:[4,10,20],n:'Heldenkammern',d:'Mehr Helden gleichzeitig in deinem Dienst',cost:[150,1200,6000],val:l=>[4,6,8,12][l]+' Helden'},
  keller:{lv:[3,11,24],n:'Vorratskeller',d:'Mehr Platz für jede Ware',cost:[120,1100,7000],val:l=>[40,80,160,300][l]+' Portionen je Ware'},
+ betten:{lv:[4,9,17,26],n:'Weitere Betten',d:'Verletzte Helden schlafen sich hier gesund. Ohne Bett dauert es dreimal so lang',cost:[140,700,2800,7000],val:l=>2+2*l+' Betten'},
  tisch:{lv:[3,8,15],n:'Weitere Tische',d:'Mehr Sitzplätze, mehr Gäste gleichzeitig',cost:[90,700,2600],val:l=>3+l+' Tische'},
  tablett:{lv:[2,9],n:'Größeres Tablett',d:'Trag mehr Speisen auf einmal',cost:[60,800],val:l=>4+2*l+' Plätze'},
  kessel:{lv:[5,13],n:'Größerer Braukessel',d:'Mehr Bier pro Sud',cost:[180,1500],val:l=>12*2**l+' Krüge'},
@@ -68,6 +68,8 @@ export const UPG={
  barde:{lv:[12],n:'Barde engagieren',d:'Gäste warten länger und geben mehr Trinkgeld',cost:[1200],val:l=>l?'spielt':'niemand spielt'},
  lieferant:{lv:[17],n:'Quartiermeister',d:'Schickt freie Helden von selbst los, wenn Waren knapp werden, und braut nach',cost:[3500],val:l=>l?'im Dienst':'niemand im Dienst'},
  juwelier:{lv:[30],n:'Juwelierschmiede',d:'Ringe und Halsketten aus seltenen Edelsteinen',cost:[9000],val:l=>l?'steht im Hof':'noch nicht gebaut'}};
+// 5 Helden zu Beginn, alle 15 Wirtshausstufen 5 weitere
+export const heroCap=l=>5+5*Math.floor(l/15);
 export const houseCost=l=>{const t=Math.min(5,Math.floor((l-1)/9)),c={holz:Math.round(5+l*.9)};if(l>=5)c.erz=Math.round(2+l*.5);if(l>=12)c.stoff=Math.round(l*.4);return{gold:Math.round(30*l**1.45/5)*5,t,mats:c}};
 
 export const repNeed=l=>Math.round(65*l**1.18);

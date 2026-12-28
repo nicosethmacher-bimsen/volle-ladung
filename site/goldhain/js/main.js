@@ -1,31 +1,38 @@
 import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import * as G from './game.js';
 import * as UI from './ui.js';
 import {initAudio,music,vol} from './audio.js';
 import {clamp} from './data.js';
-import {Geo,cyl,ball,tor} from './build.js';
+import {Geo,cyl,ball,tor,cmat} from './build.js';
 const $=s=>document.querySelector(s),cv=$('#c'),KEY='goldhain-brauerei-v1';
 const touch=matchMedia('(pointer:coarse)').matches,low=touch||innerWidth<700;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:!low,powerPreference:'high-performance'})}catch(e){$('#load').textContent='Dein Browser kann hier keine 3D-Grafik anzeigen. Schalte die Hardwarebeschleunigung ein oder probiere einen anderen Browser.';throw e}
 let pr=Math.min(devicePixelRatio||1,low?1.5:2);R.setPixelRatio(pr);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
 const cam=new THREE.PerspectiveCamera(62,1,.08,420);
-G.boot(low);document.body.classList.toggle('touch',touch);
+G.boot(low);
+// Himmel als Umgebungslicht: Metall und Rüstung spiegeln ihn
+try{const e=new THREE.Scene(),k=G.W.sky.clone();e.add(k);const p=new THREE.PMREMGenerator(R);G.scene.environment=p.fromScene(e,.04).texture;G.scene.environmentIntensity=.5;p.dispose()}catch(e){console.warn(e)}
+let comp=null,bloom=null,fx=false;document.body.classList.toggle('touch',touch);
 let yaw=Math.PI,pit=.06,play=false,t=0,bob=0,auto=0,turn=0,swing=0,aimed=null;
 // Eigene Hände und Tablett: eigene Ebene, damit nichts im Tresen verschwindet
 const vm=new THREE.Scene(),vc=new THREE.PerspectiveCamera(56,1,.05,10),hands=new THREE.Group();vm.add(new THREE.HemisphereLight('#fff0d8','#8a6238',2.1),hands);{const l=new THREE.DirectionalLight('#ffd293',2.2);l.position.set(-2,4,3);vm.add(l)}
-const armG=s=>{const g=new Geo();g.add(cyl(.05,.075,.34,10),'#f2ead6',[0,0,.2],[Math.PI/2,0,0]);g.add(tor(.055,.014,6.3,12),'#d9cba8',[0,0,.03]);g.add(cyl(.04,.047,.14,10),'#e8b48c',[0,0,-.04],[Math.PI/2,0,0]);g.add(ball(.056,10),'#e8b48c',[0,.004,-.13],[0,0,0],[1,.7,1.15]);for(let i=0;i<4;i++)g.add(cyl(.013,.015,.075,6),'#e8b48c',[(i-1.5)*.025,.008,-.195],[1.45,0,0]);g.add(cyl(.014,.017,.07,6),'#e8b48c',[-s*.055,.018,-.14],[1.4,0,s*.7]);const m=g.mesh(undefined,false,false);hands.add(m);return m};
+const armG=s=>{const g=new Geo();g.add(cyl(.05,.075,.34,10),'#f2ead6',[0,0,.2],[Math.PI/2,0,0]);g.add(tor(.055,.014,6.3,12),'#d9cba8',[0,0,.03]);g.add(cyl(.04,.047,.14,10),'#e8b48c',[0,0,-.04],[Math.PI/2,0,0]);g.add(ball(.056,10),'#e8b48c',[0,.004,-.13],[0,0,0],[1,.7,1.15]);for(let i=0;i<4;i++)g.add(cyl(.013,.015,.075,6),'#e8b48c',[(i-1.5)*.025,.008,-.195],[1.45,0,0]);g.add(cyl(.014,.017,.07,6),'#e8b48c',[-s*.055,.018,-.14],[1.4,0,s*.7]);const m=g.mesh(cmat,false,false);hands.add(m);return m};
 const aL=armG(-1),aR=armG(1);let tm=null,tk='';
-function trayView(){const T=G.tray(),k=T.join();if(k===tk)return;tk=k;if(tm){hands.remove(tm);tm.geometry.dispose();tm=null}if(T.length){const g=new Geo();G.trayGeo(g,T);tm=g.mesh(undefined,false,false);tm.scale.setScalar(.56);tm.position.set(0,-.235,-.74);tm.rotation.x=.2;hands.add(tm)}}
+function trayView(){const T=G.tray(),k=T.join();if(k===tk)return;tk=k;if(tm){hands.remove(tm);tm.geometry.dispose();tm=null}if(T.length){const g=new Geo();G.trayGeo(g,T);tm=g.mesh(cmat,false,false);tm.scale.setScalar(.56);tm.position.set(0,-.235,-.74);tm.rotation.x=.2;hands.add(tm)}}
 let O={fov:62,bob:!calm,maus:100};
-const size=()=>{const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=vc.aspect=w/h;cam.fov=(O.fov||62)+(w<h?14:0);vc.fov=w<h?74:56;cam.updateProjectionMatrix();vc.updateProjectionMatrix()};addEventListener('resize',size);size();
+const size=()=>{const w=innerWidth,h=innerHeight;R.setSize(w,h,false);if(comp){comp.setPixelRatio(pr);comp.setSize(w,h)}cam.aspect=vc.aspect=w/h;cam.fov=(O.fov||62)+(w<h?14:0);vc.fov=w<h?74:56;cam.updateProjectionMatrix();vc.updateProjectionMatrix()};addEventListener('resize',size);size();
 const v=new THREE.Vector3(),look=new THREE.Vector3();
 const proj=(x,y,z)=>{v.set(x,y,z);const d=v.distanceTo(cam.position);v.project(cam);return v.z>1?null:{x:(v.x+1)/2*innerWidth,y:(1-v.y)/2*innerHeight,d}};
 UI.U.proj=proj;
 
 // ---- Zielen ----
 const ray=new THREE.Raycaster(),pl=new THREE.Plane(new THREE.Vector3(0,1,0),0);
-function pickAt(x,y,reach){ray.setFromCamera(new THREE.Vector2(x,y),cam);let b=null,bs=1e9;for(const o of G.targets()){const d=Math.hypot(o.p[0]-cam.position.x,o.p[2]-cam.position.z);if(d>(o.k==='portal'?reach+2:reach)||!G.sees(cam.position.x,cam.position.z,o.p[0],o.p[2]))continue;let m=1e9;for(const h of o.u?[.5,1,1.5]:[o.p[1]]){v.set(o.p[0],h,o.p[2]);if(v.clone().sub(cam.position).dot(ray.ray.direction)>0)m=Math.min(m,ray.ray.distanceToPoint(v))}const s=m/o.r+d*.06;if(m<o.r&&s<bs){bs=s;b=o}}return b}
+function pickAt(x,y,reach){ray.setFromCamera(new THREE.Vector2(x,y),cam);let b=null,bs=1e9;for(const o of G.targets()){const d=Math.hypot(o.p[0]-cam.position.x,o.p[2]-cam.position.z);if(d>(o.k==='portal'?reach+2:reach)||!G.sees(cam.position.x,cam.position.z,o.p[0],o.p[2]))continue;let m=1e9;for(const h of o.u&&o.u.mode!=='lie'?[.5,1,1.5]:[o.p[1]]){v.set(o.p[0],h,o.p[2]);if(v.clone().sub(cam.position).dot(ray.ray.direction)>0)m=Math.min(m,ray.ray.distanceToPoint(v))}const s=m/o.r+d*.06;if(m<o.r&&s<bs){bs=s;b=o}}return b}
 const act=o=>{if(!o)return;swing=1;o.f()};UI.U.use=()=>act(aimed);
 
 // ---- Eingabe ----
@@ -65,7 +72,8 @@ function tap(x,y){const X=x/innerWidth*2-1,Y=1-y/innerHeight*2,b=pickAt(X,Y,3.6)
 // ---- Takt ----
 const DEF={maus:100,inv:false,mus:60,sfx:80,fov:62,gfx:low?1:2,bob:!calm,tempo:1};O={...DEF};try{O={...DEF,...JSON.parse(localStorage.getItem(KEY+'-opt')||'{}')}}catch{}
 let gfxAt=-1;function applyOpt(){for(const k in DEF){const e=$('#s-'+k);if(e.type==='checkbox')e.checked=!!O[k];else e.value=String(O[k]);const o=$('#o-s-'+k);if(o)o.textContent=O[k]+(k==='fov'?'°':' %')}
- vol(O.mus/100,O.sfx/100);G.setPace(+O.tempo);if(gfxAt!==+O.gfx){gfxAt=+O.gfx;pr=[.7,1,Math.min(devicePixelRatio||1,low?1.5:2)][gfxAt];R.setPixelRatio(pr);G.W.sun.castShadow=gfxAt>0}size()}
+ vol(O.mus/100,O.sfx/100);G.setPace(+O.tempo);if(gfxAt!==+O.gfx){gfxAt=+O.gfx;pr=[.7,1,Math.min(devicePixelRatio||1,low?1.5:2)][gfxAt];R.setPixelRatio(pr);G.W.sun.castShadow=gfxAt>0;setFx(gfxAt===2)}size()}
+function setFx(v){fx=v;G.W.fx(v);if(v&&!comp){comp=new EffectComposer(R,new THREE.WebGLRenderTarget(innerWidth,innerHeight,{type:THREE.HalfFloatType,samples:4}));comp.addPass(new RenderPass(G.scene,cam));const h=new RenderPass(vm,vc);h.clear=false;h.clearDepth=true;h.isVm=1;comp.addPass(h);bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth/2,innerHeight/2),.42,.55,1);comp.addPass(bloom);comp.addPass(new OutputPass())}}
 for(const k in DEF)$('#s-'+k).addEventListener('input',e=>{const t=e.target;O[k]=t.type==='checkbox'?t.checked:+t.value;applyOpt();try{localStorage.setItem(KEY+'-opt',JSON.stringify(O))}catch{}});
 $('#std').onclick=()=>{O={...DEF};applyOpt();try{localStorage.setItem(KEY+'-opt',JSON.stringify(O))}catch{}};
 if(!document.fullscreenEnabled)$('#voll').hidden=true;$('#voll').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())?.catch?.(()=>{$('#voll').hidden=true})};
@@ -95,10 +103,10 @@ export function overlay(dt){if(!play)return;aimed=UI.U.open?null:pickAt(0,0,3.6)
  $('#hint').hidden=!(noLock&&!touch);
  if((uiT-=dt)<0){uiT=.2;UI.tracker();music()}}
 const small=()=>innerWidth<760;
-R.autoClear=false;export const draw=()=>{R.clear();R.render(G.scene,cam);if(play){R.clearDepth();R.render(vm,vc)}};
+R.autoClear=false;export const draw=()=>{if(fx&&comp){comp.passes[1].enabled=play;comp.render();return}R.clear();R.render(G.scene,cam);if(play){R.clearDepth();R.render(vm,vc)}};
 let last=0,slow=0,fr=0;
 function loop(n){requestAnimationFrame(loop);const raw=(n-last)/1000;last=n;const dt=Math.min(.05,raw||.016);step(paused()?0:dt);overlay(dt);draw();
- if(raw<.5){fr++;slow+=raw;if(fr===90){if(slow/90>.028&&pr>.8){pr=Math.max(.8,pr*.8);R.setPixelRatio(pr);size()}fr=slow=0}}}
+ if(raw<.5){fr++;slow+=raw;if(fr===90){if(slow/90>.03&&fx&&pr<=1.01){setFx(false);size()}else if(slow/90>.028&&pr>.8){pr=Math.max(.8,pr*.8);R.setPixelRatio(pr);size()}fr=slow=0}}}
 let hid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=Date.now();save(true);if(play&&!UI.U.open)showMenu(true)}else if(hid){keys.clear();if(play)G.away((Date.now()-hid)/1000);hid=0;last=performance.now()}});
 
 // ---- Speichern: im Browser und, wenn möglich, im Konto ----

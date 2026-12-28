@@ -1,7 +1,7 @@
 // Spielregeln: Gäste, Helden, Quests, Handwerk
 import * as D from './data.js';
 import {clamp,rnd,ri,pick,menu,MENU,STATION_X,UPG} from './data.js';
-import {hill,makeWorld,TABLES,PORTAL,FORGE,CAULDRON,DESK,KETTLE,JEWEL,gravePos} from './world.js';
+import {hill,makeWorld,TABLES,PORTAL,FORGE,CAULDRON,DESK,KETTLE,JEWEL,BUNKS,BEDY,gravePos} from './world.js';
 import * as Ch from './chars.js';
 import {Geo} from './build.js';
 import {sfx} from './audio.js';
@@ -13,11 +13,11 @@ export let W,scene;
 export const units=[];export let player;
 const hooks={toast(){},log(){},float(){},open(){},refresh(){},result(){}};
 export const on=o=>Object.assign(hooks,o);
-let slots=Array(8).fill(null),qq=[],seats=[],tGuest=3,tHero=14,helpers=[],bard=null,T=0;
+let slots=Array(8).fill(null),qq=[],seats=[],beds=[],tGuest=3,tHero=14,helpers=[],bard=null,T=0;
 export const tray=()=>player.tray;
 export const trayMax=()=>4+2*S.upg.tablett;
 export const barMax=(l=S.lvl)=>Math.min(8,2+Math.floor(l/5));
-export const heroMax=()=>[4,6,8,12][S.upg.held];
+export const heroMax=()=>D.heroCap(S.lvl);
 export const unlocked=()=>MENU.filter(m=>m.lvl<=S.lvl);
 export const price=id=>Math.round(menu(id).price*D.priceMult(S.lvl));
 
@@ -34,6 +34,7 @@ function buildGrid(){
  for(let i=0;i<3+S.upg.tisch;i++)disc(...TABLES[i],1.2);
  block(FORGE.x-1.1,FORGE.z-.3,FORGE.x+.5,FORGE.z+.3,.2);block(FORGE.x-2.2,FORGE.z-3.6,FORGE.x+4,FORGE.z-1.2,.1);disc(FORGE.x+3.2,FORGE.z-.4,.7);
  disc(CAULDRON.x,CAULDRON.z,1.1);block(CAULDRON.x+1.8,CAULDRON.z-.2,CAULDRON.x+4.2,CAULDRON.z+.8,.1);
+ for(let i=0;i<=S.upg.betten;i++){const b=BUNKS[i],q=b.ry?[1.15,.5]:[.5,1.15];block(b.x-q[0],b.z-q[1],b.x+q[0],b.z+q[1],.05)}
  if(S.upg.juwelier)block(JEWEL.x-1.5,JEWEL.z-.5,JEWEL.x+1.5,JEWEL.z+.5,.1);if(S.lvl>=20)disc(7.5,21,1.7);if(S.lvl>=5){block(6.2,11.2,8.8,13.8,.1);block(8.3,14.7,10.9,17.3,.1)}
  block(PORTAL.x-.2,PORTAL.z-4,26,PORTAL.z+4,.1);disc(PORTAL.x,PORTAL.z-2.6,1);disc(PORTAL.x,PORTAL.z+2.6,1);
  block(-14.1,12.5,-4.9,12.7,.1);block(-14.1,19.3,-4.9,19.5,.1);block(-14.1,12.5,-13.9,19.5,.1);
@@ -77,7 +78,7 @@ const floorY=(x,z)=>(x>-11.2&&x<11.2&&z>-8.2&&z<8.2)?.06:hill(x,z)-.03;
 export function gold(n,u){S.gold+=n;if(n>0){S.st.earned+=n;if(u)hooks.float(u,'+'+n,'gold');sfx.coin()}}
 export function rep(n){const nd=D.repNeed(S.lvl),was=S.rep;S.rep=Math.max(0,Math.min(nd*1.5,S.rep+n));if(was<nd&&S.rep>=nd&&S.lvl<60){sfx.lvl();hooks.toast('Dein Ruf reicht aus','Du kannst das Wirtshaus auf Stufe '+(S.lvl+1)+' ausbauen (Taste 7).','lvl')}goal()}
 export const canHouse=()=>{const c=D.houseCost(S.lvl);return S.lvl<60&&S.rep>=D.repNeed(S.lvl)&&S.gold>=c.gold&&canPay(c.mats,c.t)};
-export function houseUp(){if(!canHouse())return no('Für den Ausbau fehlt noch etwas.');const c=D.houseCost(S.lvl);S.gold-=c.gold;for(const m in c.mats)S.mats[m][c.t]-=c.mats[m];S.rep-=D.repNeed(S.lvl);const r0=D.rank(S.lvl);S.lvl++;const m=MENU.find(m=>m.lvl===S.lvl),r=D.rank(S.lvl);if(m)S.stock[m.id]=(S.stock[m.id]||0)+6;sfx.hammer();setTimeout(()=>sfx.lvl(),350);hooks.toast(r!==r0?r:'Wirtshaus Stufe '+S.lvl,m?`Neu auf der Karte: ${m.n}. Sechs Portionen liegen schon bereit.`:'Dein Haus wächst. Mehr Gäste und bessere Preise.','lvl');hooks.log('sys',`Dein Wirtshaus hat Stufe ${S.lvl} erreicht.`);W.house(S.lvl,S.upg.juwelier);buildGrid();showStations();goal();hooks.refresh()}
+export function houseUp(){if(!canHouse())return no('Für den Ausbau fehlt noch etwas.');const c=D.houseCost(S.lvl);S.gold-=c.gold;for(const m in c.mats)S.mats[m][c.t]-=c.mats[m];S.rep-=D.repNeed(S.lvl);const r0=D.rank(S.lvl);S.lvl++;const m=MENU.find(m=>m.lvl===S.lvl),r=D.rank(S.lvl);if(m)S.stock[m.id]=(S.stock[m.id]||0)+6;sfx.hammer();setTimeout(()=>sfx.lvl(),350);hooks.toast(r!==r0?r:'Wirtshaus Stufe '+S.lvl,m?`Neu auf der Karte: ${m.n}. Sechs Portionen liegen schon bereit.`:S.lvl%15===0?`Fünf neue Heldenkammern: Jetzt ist Platz für ${heroMax()} Helden.`:'Dein Haus wächst. Mehr Gäste und bessere Preise.','lvl');hooks.log('sys',`Dein Wirtshaus hat Stufe ${S.lvl} erreicht.`);W.house(S.lvl,S.upg.juwelier);buildGrid();showStations();goal();hooks.refresh()}
 // Vorrat und Nachschub
 export const cap=()=>[40,80,160,300][S.upg.keller];
 export const have=id=>id==='bier'?S.hops:(S.stock[id]||0);
@@ -101,9 +102,9 @@ const no=t=>{sfx.no();hooks.toast('',t,'no');return false};
 export const brewSize=()=>12*2**S.upg.kessel;
 export function brewStart(auto){if(S.brew)return auto?0:no('Der Kessel ist schon in Betrieb.');const n=Math.min(brewSize(),S.hops,cap()-(S.stock.bier||0));if(n<=0)return auto?0:no(S.hops?'Dein Bierlager ist voll.':'Dir fehlt Hopfen. Schick einen Helden danach.');S.hops-=n;S.brew={rem:22,max:22,n};if(!auto){sfx.brew();hooks.toast('',`Der Sud kocht: ${n} Krüge.`,'ok')}hooks.refresh();return true}
 export function upgrade(k){const u=UPG[k],l=S.upg[k],c=u.cost[l];if(c===undefined)return;if(S.lvl<u.lv[l])return no('Dafür brauchst du Tavernenstufe '+u.lv[l]+'.');if(S.gold<c)return no('Dafür fehlt dir Gold.');S.gold-=c;S.upg[k]++;sfx.lvl();applyUpg();hooks.toast(u.n,u.val(S.upg[k]),'lvl');hooks.refresh()}
-function applyUpg(){W.house(S.lvl,S.upg.juwelier);W.tables.forEach((t,i)=>t.visible=i<3+S.upg.tisch);const old=seats;seats=[];for(let i=0;i<3+S.upg.tisch;i++)for(let k=0;k<4;k++){const a=k*Math.PI/2+.785,[x,z]=TABLES[i];seats.push(old[i*4+k]||{x:x+Math.cos(a)*1.45,z:z+Math.sin(a)*1.45,ry:Math.atan2(-Math.cos(a),-Math.sin(a)),u:null})}buildGrid();
+function applyUpg(){W.house(S.lvl,S.upg.juwelier);W.tables.forEach((t,i)=>t.visible=i<3+S.upg.tisch);const old=seats;seats=[];for(let i=0;i<3+S.upg.tisch;i++)for(let k=0;k<4;k++){const a=k*Math.PI/2+.785,[x,z]=TABLES[i];seats.push(old[i*4+k]||{x:x+Math.cos(a)*1.45,z:z+Math.sin(a)*1.45,ry:Math.atan2(-Math.cos(a),-Math.sin(a)),u:null})}W.beds(1+S.upg.betten);for(let i=beds.length/2;i<=S.upg.betten;i++)for(let k=0;k<2;k++)beds.push({i,k,b:BUNKS[i],u:null});buildGrid();
  while(helpers.length<S.upg.hilfe){const i=helpers.length,u=new Unit('helper',Ch.maidChar(i),-6+i*3,-5.4,{name:['Marlies','Dorle','Finja'][i],sp:2.5+i*.2,wait:1});helpers.push(u)}
- if(S.upg.barde&&!bard)bard=new Unit('bard',Ch.bardChar(),-9.2,7,{name:'Lautenspieler Veit',mode:'lute',ry:2.4,want:2.4})}
+ if(S.upg.barde&&!bard)bard=new Unit('bard',Ch.bardChar(),-9.4,-2,{name:'Lautenspieler Veit',mode:'lute',ry:2.4,want:2.4})}
 
 // ---------- Gäste am Tresen ----------
 export const slotPos=i=>[[-6.6,-3.6,-.6,2.4][i%4],i<4?-3.05:-1.75];
@@ -121,7 +122,10 @@ export function serve(u,by=player){
  leaveBar(u);u.hold(u.full);if(u.hero){u.hero.fed=true;hooks.log('say',pick(['Damit schaffe ich jeden Drachen!','Das gibt Kraft für die nächste Quest.','Auf Goldhain!']),u.hero.name);sit(u,15)}else if(!sit(u,rnd(35,70)))leave(u);
  stat('served');return true}
 function sit(u,t){const f=seats.filter(s=>!s.u);if(!f.length)return false;const s=pick(f);s.u=u;u.seat=s;u.state='sit';u.wait=t;u.go(s.x,s.z,()=>{u.mode='sit';u.y=.1},s.ry);return true}
-function stand(u){if(u.seat){u.seat.u=null;u.seat=null}u.mode='idle';u.y=0;u.hold()}
+// Verletzte legen sich ins Bett
+function goBed(u){const d=beds.find(d=>!d.u);if(!d)return false;stand(u);d.u=u;u.bed=d;u.state='bed';u.go(...d.b.s,()=>{const b=d.b,y=b.ry;u.mode='lie';u.x=b.x+Math.sin(y)*1.02;u.z=b.z+Math.cos(y)*1.02;u.y=BEDY[d.k]+.27*u.m.h;u.ry=y;u.want=y;W.cover(d.i,d.k,true);hooks.log('sys',`${u.name} legt sich schlafen.`)});return true}
+export function healPot(h){if(!h.hurt)return;if(!(S.pots.heil>0))return no('Du hast keinen Heiltrank. '+h.name+' braucht noch etwas Schlaf.');S.pots.heil--;h.hurt=.01;sfx.brew();hooks.toast('',h.name+' trinkt den Heiltrank und steht auf.','ok');hooks.refresh()}
+function stand(u){if(u.bed){const d=u.bed;d.u=null;u.bed=null;W.cover(d.i,d.k,false);if(u.mode==='lie'){u.x=d.b.s[0];u.z=d.b.s[1]}u.want=undefined}if(u.seat){u.seat.u=null;u.seat=null}u.mode='idle';u.y=0;u.hold()}
 function leave(u){stand(u);u.state='leave';u.want=undefined;u.go(rnd(-1.2,1.2),45.5,()=>u.remove())}
 function spawnGuest(){if(freeSlot()<0)return;const u=new Unit('guest',Ch.guestChar(),rnd(-1.5,1.5),45.5,{name:pick(['Bauer','Händler','Müller','Reisende','Jungbrauer','Kräuterfrau','Schäfer','Bergmann','Pilger','Fuhrmann']),sp:rnd(1.9,2.4)});if(!joinBar(u))u.remove()}
 
@@ -157,13 +161,13 @@ function finish(q){
   if(q.ql>=30){if(Math.random()<.11){const g=pick(Object.keys(D.GEMS));S.gems[g]++;r.rare=D.GEMS[g].n;r.loot.push('1 × '+D.GEMS[g].n)}else if(Math.random()<.025){const g=pick(Object.keys(D.GEMS)),sl=pick(['hals','ring']),it={id:S.uid++,slot:sl,kind:'schmuck',gem:g,t,q:ri(1,3),n:D.jewelName(sl,g,t)};S.inv.push(it);r.rare=it.n;r.loot.push(it.n)}}
   h.done++;const up=xp(h,q,1);r.up=up;sfx.win();rep(8+Math.round(q.ql*1.3));stat('won');back(h)}
  else{S.gold+=q.reward;if(roll>1-q.dead){r.res='dead';S.st.lost++;S.graves.push({n:h.name,l:h.lvl,c:h.cls,z:zone});S.heroes=S.heroes.filter(x=>x!==h);W.portal(true);W.graves(S.graves.slice(-18));sfx.death();hooks.log('bad',`${h.name} ist gefallen: ${zone}, Stufe ${h.lvl}.`)}
-  else{r.res='hurt';h.hurt=90;give(.25);r.up=xp(h,q,.35);sfx.no();hooks.log('bad',`${h.name} kehrt verletzt zurück.`);back(h)}}
+  else{r.res='hurt';h.hurt=75+Math.round(q.ql*.8);give(.25);r.up=xp(h,q,.35);sfx.no();hooks.log('bad',`${h.name} kehrt verletzt zurück.`);back(h)}}
  if(r.rare){sfx.lvl();hooks.toast('Seltener Fund',`${h.name} hat etwas Besonderes entdeckt: ${r.rare}.`,'lvl')}
  if(r.res==='ok')hooks.log('loot',`${h.name} bringt ${r.loot.join(', ')}.`);
  hooks.result(r);goal();hooks.refresh()}
 function xp(h,q,f){const g=(80+q.ql*17)*(.7+q.amt/24*.5)*clamp(1+(q.ql-h.lvl)*.08,.1,1.6)*f;h.xp+=Math.round(g);let up=0;while(h.lvl<60&&h.xp>=D.xpNeed(h.lvl)){h.xp-=D.xpNeed(h.lvl);h.lvl++;up++}if(h.lvl>=60)h.xp=0;if(up)hooks.log('sys',`${h.name} ist jetzt Stufe ${h.lvl}.`);return up}
 function back(h){const u=heroUnit(h,PORTAL.x-.2,PORTAL.z,{ry:-Math.PI/2});u.state='back';u.go(PORTAL.x-3,PORTAL.z,()=>idleHero(u))}
-function idleHero(u){const h=u.hero;if(h.hurt){if(!sit(u,2)){u.state='hang';u.go(rnd(13,18),rnd(1.5,4.5))}return}
+function idleHero(u){const h=u.hero;if(h.hurt){if(goBed(u))return;if(!sit(u,2)){u.state='hang';u.go(rnd(13,18),rnd(1.5,4.5))}return}
  if(!h.fed&&Math.random()<.85&&joinBar(u))return;if(joinQ(u))return;if(!sit(u,4)){u.state='hang';u.wait=4;u.go(rnd(13,18),rnd(1.5,4.5))}}
 function recruit(){const h=newHero(),u=heroUnit(h,rnd(-1,1),45.5);u.max=u.pat=150;if(!joinQ(u))u.remove();else hooks.log('sys',`${h.name}, ${D.CLASSES[h.cls].n} der Stufe ${h.lvl}, sucht eine Quest.`)}
 
@@ -192,12 +196,12 @@ export function targets(){
  a.push({k:'desk',p:[DESK.x,1.2,DESK.z],at:[DESK.x,DESK.z-1.1],r:1.2,t:'Questpult öffnen',f:()=>hooks.open('quest')});
  a.push({k:'portal',p:[PORTAL.x,2.3,PORTAL.z],at:[PORTAL.x-3,PORTAL.z],r:2,t:'Laufende Quests ansehen',f:()=>hooks.open('helden')});
  S.graves.slice(-18).forEach((g,i)=>{const[x,z]=gravePos(i);a.push({k:'g'+i,p:[x,.6,z],at:[x,z+1.1],r:.5,t:'Grabstein lesen',f:()=>hooks.toast('Hier ruht '+g.n,`${D.CLASSES[g.c].n}, Stufe ${g.l}. Gefallen: ${g.z}.`,'dead')})});
- for(const u of units){if(u.slot>=0&&u.slot<4&&u.state==='bar')a.push({k:'u'+u.id,u,p:[u.x,1.2,u.z],at:[slotPos(u.slot)[0],-5.35],r:.7,t:`${u.name} bedienen`,f:()=>serve(u)});else if(u.hero)a.push({k:'u'+u.id,u,p:[u.x,1.2,u.z],at:u.state==='quest'?[DESK.x-(0),DESK.z-1.1]:[u.x,u.z+1.1],r:.7,t:`${u.name}: Quest vergeben`,f:()=>hooks.open('quest',u.hero)})}
+ for(const u of units){if(u.slot>=0&&u.slot<4&&u.state==='bar')a.push({k:'u'+u.id,u,p:[u.x,1.2,u.z],at:[slotPos(u.slot)[0],-5.35],r:.7,t:`${u.name} bedienen`,f:()=>serve(u)});else if(u.hero?.hurt)a.push({k:'u'+u.id,u,p:u.mode==='lie'?[u.bed.b.x,u.y,u.bed.b.z]:[u.x,1.2,u.z],at:u.bed?u.bed.b.s:[u.x,u.z+1.1],r:.6,t:`${u.name} erholt sich noch ${Math.ceil(u.hero.hurt)} Sek. (Heiltrank geben)`,f:()=>healPot(u.hero)});else if(u.hero)a.push({k:'u'+u.id,u,p:[u.x,1.2,u.z],at:u.state==='quest'?[DESK.x-(0),DESK.z-1.1]:[u.x,u.z+1.1],r:.7,t:`${u.name}: Quest vergeben`,f:()=>hooks.open('quest',u.hero)})}
  return a}
 export function use(t){player.go(t.at[0],t.at[1],()=>{player.want=Math.atan2(t.p[0]-player.x,t.p[2]-player.z);t.f()})}
 export function moveKeys(dx,dz,dt){const u=player;u.stop();u.want=undefined;u.keys=true;const s=u.sp*dt,nx=u.x+dx*s,nz=u.z+dz*s;if(!solid(nx,u.z)||solid(u.x,u.z))u.x=clamp(nx,-15.5,26);if(!solid(u.x,nz)||solid(u.x,u.z))u.z=clamp(nz,-8.9,40)}
 // Nicht durch Leute hindurchlaufen
-export function bump(){const p=player;for(const u of units){if(u===p||u.kind==='helper'||u.mode==='sit')continue;const dx=p.x-u.x,dz=p.z-u.z,d=Math.hypot(dx,dz);if(d<.7&&d>.01){const x=u.x+dx/d*.7,z=u.z+dz/d*.7;if(!solid(x,z)){p.x=x;p.z=z}}}}
+export function bump(){const p=player;for(const u of units){if(u===p||u.kind==='helper'||u.mode==='sit'||u.mode==='lie')continue;const dx=p.x-u.x,dz=p.z-u.z,d=Math.hypot(dx,dz);if(d<.7&&d>.01){const x=u.x+dx/d*.7,z=u.z+dz/d*.7;if(!solid(x,z)){p.x=x;p.z=z}}}}
 // Freie Sicht durch die Türen, sonst verdecken Wände
 export function sees(x0,z0,x1,z1){const c=(a,b,w)=>(a-w)*(b-w)<0?(w-a)/(b-a):-1;for(const w of[-8.2,8.2]){const t=c(z0,z1,w);if(t>=0){const x=x0+(x1-x0)*t;if(Math.abs(x)<11.2&&!(w>0&&Math.abs(x)<1.6))return false}}for(const w of[-11.2,11.2]){const t=c(x0,x1,w);if(t>=0){const z=z0+(z1-z0)*t;if(Math.abs(z)<8.2&&!(w>0&&z>1.5&&z<4.5))return false}}return true}
 
@@ -213,25 +217,26 @@ let pfail=0,pace=1;export const setPace=p=>{pace=p};
 export function tick(dt){
  T+=dt;const gc=4+S.upg.tisch*2+Math.min(5,S.lvl/3),bm=barMax();
  if((tGuest-=dt)<0){tGuest=rnd(.8,1.3)*Math.max(11,30-S.lvl*.7)/pace;if(units.filter(u=>u.kind==='guest'&&u.state!=='leave').length<gc&&slots.filter(Boolean).length<bm)spawnGuest()}
- if((tHero-=dt)<0){tHero=rnd(45,80);const rec=qq.filter(u=>!isGuild(u.hero)).length;if(S.heroes.length+rec<heroMax()&&rec<2)recruit()}
+ if((tHero-=dt)<0){tHero=rnd(45,80)*(heroMax()-S.heroes.length>4?.6:1);const rec=qq.filter(u=>!isGuild(u.hero)).length;if(S.heroes.length+rec<heroMax()&&rec<2)recruit()}
  if(S.brew&&(S.brew.rem-=dt)<=0){S.stock.bier=(S.stock.bier||0)+S.brew.n;hooks.log('sys',`${S.brew.n} Krüge Goldhainer Hell sind fertig.`);S.brew=null;sfx.take();hooks.refresh()}
  if((pfail-=dt)<0){pfail=4;if(S.upg.lieferant){if((S.stock.bier||0)<10)brewStart(true);const w=unlocked().filter(m=>have(m.id)+(m.id==='bier'?(S.stock.bier||0):0)+inbound(m.id)<cap()*.3).sort((a,b)=>have(a.id)-have(b.id))[0],hs=w?S.heroes.filter(h=>{const u=unitOf(h);return u&&canSend(h)&&['quest','sit','hang'].includes(u.state)}).sort((a,b)=>a.lvl-b.lvl):[];
   for(const x of hs){const q={good:w.id,amt:clamp(Math.ceil((cap()-have(w.id))/2),4,24),pot:{},reward:0};q.reward=D.odds(x,q).demand;if(D.odds(x,q).dead<.03&&q.reward<S.gold*.5){hooks.log('sys',`Der Quartiermeister schickt ${x.name} los: ${w.g}.`);sendQuest(x,q);break}}}}
  for(const q of[...S.quests])if(q.go&&(q.rem-=dt)<=0)finish(q);
- for(const h of S.heroes)if(h.hurt&&(h.hurt-=dt)<=0){h.hurt=0;hooks.log('sys',h.name+' ist wieder gesund.')}
+ for(const h of S.heroes)if(h.hurt){const u=unitOf(h);if((h.hurt-=dt*(!u||u.mode==='lie'?1:u.state==='bed'?0:.33))<=0){h.hurt=0;hooks.log('sys',h.name+' ist wieder gesund.');if(u?.state==='bed'){stand(u);idleHero(u)}hooks.refresh()}}
  for(const u of[...units]){
   if(u.dead)continue;u.update(dt);if(u.dead)continue;
   if(u.state==='bar'){if(!u.path.length||u.slot>3)u.pat-=dt;if(u.pat<=0){leaveBar(u);if(u.hero){hooks.log('say','Dann eben ohne Bier.',u.name);if(!joinQ(u)&&!sit(u,5)){u.state='hang';u.wait=5}}else{hooks.log('bad',`${u.name} geht verärgert.`);hooks.float(u,'Zu langsam!','bad');S.rep=Math.max(0,S.rep-3);leave(u)}}}
   else if(u.state==='quest'&&u.pat!==undefined&&!isGuild(u.hero)){u.pat-=dt;if(u.pat<=0){leaveQ(u);hooks.log('say','Dann suche ich mir einen anderen Auftraggeber.',u.name);u.kind='guest';u.hero=null;leave(u)}}
-  else if((u.state==='sit'||u.state==='hang')&&!u.path.length&&(u.wait-=dt)<=0){if(!u.hero)leave(u);else if(u.hero.hurt)u.wait=2;else if(u.state==='sit'&&qq.length>=4)u.wait=3;else{stand(u);if(!joinQ(u))idleHero(u)}}}
+  else if((u.state==='sit'||u.state==='hang')&&!u.path.length&&(u.wait-=dt)<=0){if(!u.hero)leave(u);else if(u.hero.hurt){if(!goBed(u))u.wait=2}else if(u.state==='sit'&&qq.length>=4)u.wait=3;else{stand(u);if(!joinQ(u))idleHero(u)}}}
  for(const h of helpers)helperAI(h,dt);
  player.keys=false}
 export const inQueue=()=>qq.map(u=>u.hero);
 export function boot(low){W=makeWorld(low);scene=W.scene;player=new Unit('player',Ch.keeperChar(),0,-5.4,{sp:4.7,ry:0,want:0,name:'Du'});reset(fresh())}
 export function reset(s){
- for(const u of[...units])if(u!==player)u.remove();helpers=[];bard=null;slots=Array(8).fill(null);qq=[];seats=[];player.stop();player.x=0;player.z=-5.4;player.tray=[];player.showTray();
+ for(const u of[...units])if(u!==player)u.remove();helpers=[];bard=null;slots=Array(8).fill(null);qq=[];seats=[];beds=[];for(let i=0;i<5;i++)for(let k=0;k<2;k++)W.cover(i,k,false);player.stop();player.x=0;player.z=-5.4;player.tray=[];player.showTray();
  const f=fresh();S={...f,...s,upg:{...f.upg,...s.upg},st:{...f.st,...s.st},stock:{...f.stock,...s.stock},pots:{...f.pots,...s.pots},mats:{...f.mats,...s.mats},gems:{...f.gems,...s.gems}};tGuest=24/pace;tHero=S.heroes.length?40:30;
  if(!s.gv&&s.v){S.goal=0;S.gb=0;for(let g=goalNow();g&&g.v>=g.n;g=goalNow())S.goal++}
+ if(S.upg.held){S.gold+=[0,150,1350,7350][S.upg.held]||0;S.upg.held=0}
  for(const h of S.heroes)h.look.f??=!!h.look.long;applyUpg();showStations();W.graves(S.graves.slice(-18));
  // Zeit läuft auch weiter, während das Spiel zu ist
  const away=S.at?clamp((Date.now()-S.at)/1000,0,1e6):0;for(const q of S.quests){q.go=true;q.rem=Math.max(1+Math.random()*4,q.rem-away)}
