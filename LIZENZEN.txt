@@ -239,3 +239,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 
+
+
+Goldhain Brauerei (site/goldhain)
+- three.js 0.180.0, MIT-Lizenz, Copyright 2010-2025 three.js authors, https://threejs.org
+- Schriften Alegreya Sans und Grenze Gotisch, SIL Open Font License 1.1, https://openfontlicense.org

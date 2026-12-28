@@ -17,3 +17,7 @@ Lokal prüfen: `node tests/check.mjs`
 Die Spieler verbinden sich direkt miteinander (WebRTC). Den ersten Kontakt stellt der öffentliche PeerJS-Server her. Mitspieler können technisch die IP-Adressen der anderen sehen.
 
 Lizenzen der verwendeten Bibliotheken und Schriften: `LIZENZEN.txt`
+
+## Goldhain Brauerei
+
+Zweites Spiel in diesem Projekt: Tavernen- und Heldenspiel im Ordner `site/goldhain/`, online unter `/volle-ladung/goldhain/`. Spielstände liegen im Browser des Spielers.
