@@ -23,7 +23,7 @@ export function paint(o,amp,bump,rim,sway=0,sc=1){const m=new THREE.MeshStandard
   #include <opaque_fragment>`)};
  m.customProgramCacheKey=()=>[amp,bump,rim,sway,sc].join();return m}
 export const mat=paint({roughness:.86},.5,.05,.22);
-export const cmat=paint({roughness:.72},.2,.012,.5,0,1.6);
+export const cmat=paint({roughness:.72},.11,.007,.5,0,1.6);
 export const metal=paint({roughness:.3,metalness:.75},.3,.02,.3);
 export const treeMat=paint({roughness:.9,side:THREE.DoubleSide},.35,0,.35,.0035);
 export const grassMat=paint({roughness:.95,side:THREE.DoubleSide},.2,0,.1,.55);

@@ -7,6 +7,7 @@ import * as G from './game.js';
 import * as UI from './ui.js';
 import {initAudio,music,vol} from './audio.js';
 import {clamp} from './data.js';
+import {PORTAL} from './world.js';
 import {Geo,cyl,ball,tor,cmat} from './build.js';
 const $=s=>document.querySelector(s),cv=$('#c'),KEY='goldhain-brauerei-v1';
 const touch=matchMedia('(pointer:coarse)').matches,low=touch||innerWidth<700;
@@ -65,7 +66,7 @@ cv.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p||locked()
 const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(e.type==='pointerup'&&moved<=7&&play&&e.button===0){if(noLock||e.pointerType==='touch')tap(e.clientX,e.clientY);else lock()}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 // Ohne gefangene Maus und am Handy: antippen, der Wirt läuft hin
 function tap(x,y){const X=x/innerWidth*2-1,Y=1-y/innerHeight*2,b=pickAt(X,Y,3.6);if(b)return act(b);const f=pickAt(X,Y,16);if(f){auto=1;G.use(f);return}
- if(ray.ray.intersectPlane(pl,v)&&v.distanceTo(cam.position)<22){auto=1;G.player.want=undefined;G.player.go(clamp(v.x,-15.4,25.8),clamp(v.z,-8.8,39))}}
+ if(ray.ray.intersectPlane(pl,v)&&v.distanceTo(cam.position)<22){auto=1;G.player.want=undefined;G.player.go(clamp(v.x,-15.3,30.8),clamp(v.z,-8.8,39))}}
 {const j=$('#joy'),k=j.firstElementChild,mv=e=>{const r=j.getBoundingClientRect();let x=(e.clientX-r.left-56)/46,y=(e.clientY-r.top-56)/46;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}jx=x;jz=y;k.style.transform=`translate(${x*38}px,${y*38}px)`};
  j.addEventListener('pointerdown',e=>{joy=e.pointerId;j.setPointerCapture(joy);mv(e)});j.addEventListener('pointermove',e=>{if(e.pointerId===joy)mv(e)});for(const n of['pointerup','pointercancel'])j.addEventListener(n,()=>{joy=null;jx=jz=0;k.style.transform=''})}
 
@@ -90,14 +91,14 @@ export function step(dt){t+=dt;const p=G.player;let sp=0;
   else{if(turn>0){const d=Math.min(turn,dt*11);yaw+=d;turn-=d}p.want=undefined;p.ry=yaw+Math.PI}}
  bob+=dt*sp*9.5;const by=!O.bob?0:Math.sin(bob)*.028*sp,ey=p.m.root.position.y+1.72+by;
  if(play){cam.position.set(p.x,ey,p.z);look.set(p.x-Math.sin(yaw)*Math.cos(pit),ey-Math.sin(pit),p.z-Math.cos(yaw)*Math.cos(pit));cam.lookAt(look)}
- else{const a=calm?0:Math.sin(t*.12)*2.2,n=innerWidth<innerHeight;cam.position.set((n?6:6.5)+a,2.5,n?35:26);cam.lookAt(n?6:7,n?4.2:3.6,2)}
+ else{const a=calm?0:Math.sin(t*.12)*2.2,n=innerWidth<innerHeight;cam.position.set((n?9:11)+a,2.6,n?38:29);cam.lookAt(n?8:11.5,n?4.2:3.6,2)}
  cam.updateMatrixWorld();
  // Hände
  trayView();swing=Math.max(0,swing-dt*3.4);const w=Math.sin(swing*Math.PI),hb=!O.bob?0:Math.sin(bob*.5)*.012*sp,has=!!tm,n=innerWidth<innerHeight?.62:1;hands.position.set(hb,Math.abs(hb)*.6,0);
  if(has){aL.position.set(-.2,-.29,-.56);aL.rotation.set(.1,-.12,0);aR.position.set(.2,-.29,-.56-w*.12);aR.rotation.set(.1,.12,0);tm.position.z=-.74-w*.06}
  else{aL.position.set(-.36*n,-.34,-.52);aL.rotation.set(.25,-.3,.1);aR.position.set(.34*n-w*.16,-.33+w*.14,-.52-w*.28);aR.rotation.set(.25,.3,-.1)}
  G.W.update(t,dt,cam,!!G.S.brew);UI.forgeTick(dt)}
-let uiT=0;const MK={desk:['Questpult',8.5,1.9,-5],portal:['Portal',22,3,3],forge:['Amboss',16.3,1.7,-5],alch:['Trankkessel',14.6,1.9,9.6],kettle:['Braukessel',-9.7,2,-5.6],stand:['Ausrüstungsstand',17,2,-1.05],juw:['Juweliertisch',21.6,1.7,12.4]};
+let uiT=0;const MK={desk:['Questpult',8.5,1.9,-5],portal:['Portal',PORTAL.x,3,PORTAL.z],...Object.fromEntries(Object.entries(G.SPOT).map(([k,[n,x,z]])=>[k,[n,x,1.9,z]]))};
 export function overlay(dt){if(!play)return;aimed=UI.U.open?null:pickAt(0,0,3.6);UI.prompt(aimed);UI.labels(proj,cam.position);
  if(UI.U.way&&G.atSpot(UI.U.way))UI.U.way=null;const m=MK[UI.U.way||G.goalNow()?.m],e=$('#mark');if(m&&Math.hypot(m[1]-cam.position.x,m[3]-cam.position.z)>4){v.set(m[1],m[2],m[3]).applyMatrix4(cam.matrixWorldInverse);const back=v.z>0,q=proj(m[1],m[2],m[3]),W=innerWidth,H=innerHeight;let x=q?q.x:(v.set(m[1],m[2],m[3]).applyMatrix4(cam.matrixWorldInverse).x>0?W:0),y=q&&!back?q.y:H*.42;x=clamp(x,70,W-70);y=clamp(y,small()?170:130,H*.62);e.hidden=false;e.textContent=`${m[0]} ${Math.round(Math.hypot(m[1]-cam.position.x,m[3]-cam.position.z))} m`;e.style.transform=`translate(${x|0}px,${y|0}px) translate(-50%,-50%)`}else e.hidden=true;
  $('#hint').hidden=!(noLock&&!touch);
