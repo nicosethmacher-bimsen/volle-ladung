@@ -13,7 +13,7 @@ export const ico=(r=1,d=1)=>prim('i'+[r,d],()=>new THREE.IcosahedronGeometry(r,d
 export const cyl=(a,b,h,n=12)=>prim('c'+[a,b,h,n],()=>new THREE.CylinderGeometry(a,b,h,n));
 export const cone=(r,h,n=10)=>prim('k'+[r,h,n],()=>new THREE.ConeGeometry(r,h,n));
 export const tor=(r,t,arc=Math.PI*2,n=18)=>prim('t'+[r,t,arc,n],()=>new THREE.TorusGeometry(r,t,8,n,arc));
-export const lathe=(pts,n=16)=>prim('l'+pts,()=>new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(...p)),n));
+export const lathe=(pts,n=16,a=0,l=Math.PI*2)=>prim('l'+[pts,n,a,l],()=>new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(...p)),n,a,l));
 const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),P=new THREE.Vector3(),S=new THREE.Vector3(),v=new THREE.Vector3(),N=new THREE.Matrix3(),C=new THREE.Color();
 export class Geo{
  constructor(){this.p=[];this.n=[];this.c=[]}

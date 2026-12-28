@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><title>Goldhain Brauerei</title>
-<meta name="claude:search" content="Goldhain Brauerei ist ein 3D-Fantasy-Spiel in Ego-Perspektive im Browser, in dem man eine Taverne führt. Man bewirtet Gäste mit Bier, Brot, Mett und Wein, schreibt Quests aus, schickt Helden durch ein Portal, schmiedet Ausrüstung und braut Tränke. Helden steigen von Stufe 1 bis 60 auf und können dauerhaft sterben. Goldener Herbstwald, Fachwerk und Pergamentfenster. Genre: Tavernen-Tycoon, Gildenverwaltung, RPG, Wirtschaftssimulation.">
+<meta name="claude:search" content="Goldhain Brauerei ist ein 3D-Fantasy-Spiel in Ego-Perspektive im Browser, in dem man eine Taverne führt. Man bewirtet Gäste mit Bier, Brot, Mett und Wein, lässt Waren und Material von Helden durch ein Portal holen, baut das Wirtshaus Stufe für Stufe aus, schmiedet Ausrüstung und braut Tränke. Helden steigen von Stufe 1 bis 60 auf und können dauerhaft sterben. Goldener Herbstwald, Fachwerk und Pergamentfenster. Genre: Tavernen-Tycoon, Gildenverwaltung, RPG, Wirtschaftssimulation.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="css/ui.css">
@@ -10,7 +10,7 @@
 <div id="title"><h1>Goldhain<span>Brauerei</span></h1><div><p id="sub">Bewirte Gäste, heuere Helden an und schick sie durchs Portal.</p><p id="load">Die Taverne wird aufgebaut.</p><button id="start">Taverne öffnen</button></div></div>
 <div id="game">
  <div id="labels"></div>
- <div id="hud" class="fr"><div id="lvl" title="Tavernenstufe">1</div><div><h2>Goldhain Brauerei</h2><div id="rep"><i></i><span></span></div></div><div id="purse"><span id="coin"></span><span id="gold">0</span></div></div>
+ <div id="hud" class="fr"><div id="lvl" title="Tavernenstufe">1</div><div><h2 id="rang">Goldhain Brauerei</h2><div id="rep"><i></i><span></span></div></div><div id="purse"><span id="coin"></span><span id="gold">0</span></div></div>
  <div id="sys"><button id="cog" data-a="menu" aria-label="Pause und Einstellungen"></button><button id="snd" data-a="sound" aria-label="Ton an oder aus"></button></div>
  <div id="track"><div id="goal"></div><div id="runs"></div><div id="brew" hidden></div></div>
  <div id="chat" aria-live="off"></div>
@@ -23,7 +23,7 @@
   <fieldset><legend>Ton</legend><label for="s-mus">Musik</label><input type="range" id="s-mus" min="0" max="100" step="5"><output id="o-s-mus"></output><label for="s-sfx">Geräusche</label><input type="range" id="s-sfx" min="0" max="100" step="5"><output id="o-s-sfx"></output></fieldset>
   <fieldset><legend>Bild</legend><label for="s-fov">Sichtfeld</label><input type="range" id="s-fov" min="50" max="95" step="1"><output id="o-s-fov"></output><label for="s-gfx">Grafik</label><select id="s-gfx"><option value="2">Hoch</option><option value="1">Mittel</option><option value="0">Niedrig</option></select><label for="s-bob">Wackeln beim Laufen</label><input type="checkbox" id="s-bob"></fieldset>
   <fieldset><legend>Spiel</legend><label for="s-tempo">Andrang der Gäste</label><select id="s-tempo"><option value="0.7">Gemütlich</option><option value="1">Normal</option><option value="1.6">Lebhaft</option></select></fieldset>
-  <p class="kb"><b>WASD</b> laufen, <b>Maus</b> umsehen, <b>E</b> oder <b>Linksklick</b> benutzen, <b>Q</b> umdrehen, <b>1 bis 7</b> Fenster, <b>Esc</b> Pause</p>
+  <p class="kb"><b>WASD</b> laufen, <b>Maus</b> umsehen, <b>E</b> oder <b>Linksklick</b> benutzen, <b>Q</b> umdrehen, <b>1 bis 8</b> Fenster, <b>Esc</b> Pause</p>
   <div class="pb"><button id="voll">Vollbild</button><button id="std">Standardwerte</button><button id="neu">Neues Spiel</button></div></div></div>
  <div id="win" hidden role="dialog" aria-labelledby="wt"><header><h2 id="wt"></h2><button class="x" data-a="close" aria-label="Schließen">×</button></header><div id="body"></div></div>
 </div>

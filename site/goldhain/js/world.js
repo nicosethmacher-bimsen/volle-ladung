@@ -1,17 +1,17 @@
 // Goldhain: Taverne, Hof mit Portal, goldener Wald
 import * as THREE from 'three';
 import {Geo,box,cube,ball,cyl,cone,tor,ico,lathe,mat,metal,glow} from './build.js';
-import {STATION_X,MENU,pick,rnd,clamp} from './data.js';
+import {STATION_X,MENU,GEMS,pick,rnd,clamp} from './data.js';
 import {foodGeo} from './chars.js';
 const H=Math.PI/2;
 export const TABLES=[[-7.5,1.6],[-3.4,1.6],[3.9,1.6],[-7.5,5.5],[-3.4,5.5],[5.2,5.6]];
-export const PORTAL={x:22,z:3},FORGE={x:16.6,z:-5},CAULDRON={x:14.6,z:9.6},DESK={x:8.5,z:-5},KETTLE={x:-9.7,z:-5.6};
+export const PORTAL={x:22,z:3},FORGE={x:16.6,z:-5},CAULDRON={x:14.6,z:9.6},DESK={x:8.5,z:-5},KETTLE={x:-9.7,z:-5.6},JEWEL={x:21.6,z:12.4};
 export const hill=(x,z)=>{const r=Math.hypot(x-4,z-8);const s=clamp((r-34)/50,0,1);return s*s*(16+7*Math.sin(x*.07)+6*Math.cos(z*.06+x*.03))};
 const pathD=(x,z)=>{let d=z>7?Math.abs(x+Math.sin(z*.16)*1.4*clamp((z-14)/10,0,1)):99;if(x>10&&x<24)d=Math.min(d,Math.abs(z-3)+.2);if(x>12&&x<18.5&&z>-7&&z<11)d=Math.min(d,Math.abs(x-15.5)*.9);return d};
 function glowTex(){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(255,255,255,.42)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)}
 export function makeWorld(low){
  const scene=new THREE.Scene();scene.fog=new THREE.Fog('#f2c98c',46,150);
- const gt=glowTex(),ups=[];
+ const gt=glowTex(),ups=[],stages=[];let jewel=null;
  const halo=(x,y,z,c,s,o=.6)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:gt,color:c,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));m.position.set(x,y,z);m.scale.setScalar(s);scene.add(m);return m};
  // Himmel
  const sky=new THREE.Mesh(new THREE.SphereGeometry(230,32,20),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{t:{value:0}},vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -55,11 +55,11 @@ export function makeWorld(low){
  D.add(box(1.5,1.7,.14,.12),'#8e2a26',[8.4,3.0,-7.95]);D.add(box(1.25,1.45,.16,.1),'#e2ac45',[8.4,3.0,-7.93]);D.add(cyl(.26,.28,.55,10),'#f6d27a',[8.4,2.95,-7.84],[0,0,0],[1,1,.3]);D.add(ball(.28,8),'#fffaf0',[8.4,3.3,-7.84],[0,0,0],[1.1,.55,.4]);D.add(tor(.17,.05),'#f6d27a',[8.75,2.95,-7.84]);
  const dm=D.mesh();back.add(dm);
  // Stationen (Regal hinter dem Tresen)
- I.add(box(16,.95,1,.05),'#7a4a28',[-1,.5,-7.35]);I.add(box(16.2,.1,1.12,.04),'#b57c45',[-1,1.0,-7.35]);for(let x=-8.6;x<7;x+=.95)I.add(cube(.05,.8,.04),'#5b3519',[x,.5,-6.84]);
+ I.add(box(16.4,.95,1,.05),'#7a4a28',[-.6,.5,-7.35]);I.add(box(16.6,.1,1.12,.04),'#b57c45',[-.6,1.0,-7.35]);for(let x=-8.6;x<7.4;x+=.95)I.add(cube(.05,.8,.04),'#5b3519',[x,.5,-6.84]);
  const st=MENU.map((m,i)=>{const g=new Geo(),x=STATION_X[i],z=-7.3;
-  if(['bier','met','wein','schnaps'].includes(m.id)){const c={bier:'#a8703c',met:'#b98336',wein:'#74402c',schnaps:'#5a3a30'}[m.id];g.add(lathe([[0,-.55],[.4,-.55],[.5,-.2],[.52,0],[.5,.2],[.4,.55],[0,.55]],14),c,[x,1.62,z-.08],[H,0,0],1,.1);for(const k of[-.4,-.16,.16,.4])g.add(tor(.5-Math.abs(k)*.2,.03,6.3,16),'#c9a04a',[x,1.62,z-.08+k]);g.add(cyl(.035,.035,.24,6),'#e2b04a',[x,1.4,z+.55],[H,0,0]);g.add(cube(.05,.16,.05),'#e2b04a',[x,1.5,z+.6]);for(const k of[-1,1])g.add(cube(.14,.24,.9),'#5b3519',[x+k*.34,1.14,z-.08],[0,0,k*.4]);foodGeo(m.id,g,x+.62,1.05,z+.3)}
+  if(['bier','met','wein','schnaps','bock'].includes(m.id)){const c={bier:'#a8703c',met:'#b98336',wein:'#74402c',schnaps:'#5a3a30',bock:'#3f2a22'}[m.id];g.add(lathe([[0,-.55],[.4,-.55],[.5,-.2],[.52,0],[.5,.2],[.4,.55],[0,.55]],14),c,[x,1.62,z-.08],[H,0,0],1,.1);for(const k of[-.4,-.16,.16,.4])g.add(tor(.5-Math.abs(k)*.2,.03,6.3,16),'#c9a04a',[x,1.62,z-.08+k]);g.add(cyl(.035,.035,.24,6),'#e2b04a',[x,1.4,z+.55],[H,0,0]);g.add(cube(.05,.16,.05),'#e2b04a',[x,1.5,z+.6]);for(const k of[-1,1])g.add(cube(.14,.24,.9),'#5b3519',[x+k*.34,1.14,z-.08],[0,0,k*.4]);foodGeo(m.id,g,x+.45,1.05,z+.42)}
   else if(m.id==='eintopf'){g.add(lathe([[0,0],[.34,.03],[.45,.25],[.42,.5],[.47,.56]],14),'#4a4642',[x,1.05,z]);g.add(cyl(.42,.42,.03,14),'#b5622a',[x,1.52,z]);g.add(cyl(.025,.025,.8,6),'#b57c45',[x+.15,1.8,z],[0,0,-.4]);for(let k=0;k<7;k++)g.add(ico(.07,0),pick(['#e98a2c','#e8d28a','#6d9a3b']),[x+Math.cos(k)*.25,1.54,z+Math.sin(k)*.25])}
-  else{g.add(box(1.3,.06,.8,.02),'#d8a763',[x,1.08,z]);for(let k=0;k<(m.id==='braten'?1:4);k++)foodGeo(m.id,g,x+(m.id==='braten'?0:(k%2-.5)*.55),1.11+(m.id==='brot'&&k>2?.12:0),z+(m.id==='braten'?0:((k>>1)-.5)*.4));if(m.id==='braten'){g.add(ball(.32,10),'#a5522a',[x,1.36,z],[0,.4,0],[1.3,.8,.9]);g.add(cyl(.04,.04,.4,6),'#f3ead6',[x+.45,1.45,z],[0,0,1.2])}}
+  else{g.add(box(1.08,.06,.8,.02),'#d8a763',[x,1.08,z]);for(let k=0;k<(m.id==='braten'?1:4);k++)foodGeo(m.id,g,x+(m.id==='braten'?0:(k%2-.5)*.48),1.11+(m.id==='brot'&&k>2?.12:0),z+(m.id==='braten'?0:((k>>1)-.5)*.4));if(m.id==='braten'){g.add(ball(.32,10),'#a5522a',[x,1.36,z],[0,.4,0],[1.3,.8,.9]);g.add(cyl(.04,.04,.4,6),'#f3ead6',[x+.45,1.45,z],[0,0,1.2])}}
   const o=g.mesh();o.visible=false;scene.add(o);return o});
  // Tresen
  I.add(box(13.6,1.05,.75,.04),'#8a5429',[-1.7,.58,-4.2]);I.add(box(14,.13,1.1,.05),'#c98f52',[-1.7,1.14,-4.2]);for(let x=-8.2;x<5;x+=1.1)I.add(box(.85,.7,.05,.03),'#a56b3a',[x+.05,.6,-3.82]);I.add(cyl(.045,.045,13.6,8),'#d9a742',[-1.7,.2,-3.68],[0,0,H]);
@@ -122,6 +122,22 @@ export function makeWorld(low){
  for(const[x,z]of[[2.6,11],[-2.6,16],[2.8,21.5],[12.6,.4],[19.4,7.2]]){O.add(cyl(.07,.1,2.5,7),'#4a3524',[x,1.25,z]);O.add(box(.42,.09,.42,.02),'#4a3524',[x,2.95,z]);O.add(cube(.34,.05,.34),'#4a3524',[x,2.5,z]);Lm.add(cube(.24,.36,.24),'#ffd473',[x,2.72,z],[0,0,0],1,0);halo(x,2.72,z,'#ffb84a',2.2,.55)}
  // Weidezaun ums Gelände
  {const post=(x,z)=>O.add(box(.16,1.15,.16,.03),'#7a5230',[x,.5+hill(x,z),z]);for(const X of[-15.9,26.4]){for(let z=-9;z<=40;z+=2.4)post(X,z);for(const y of[.45,.85])O.add(cube(.07,.12,49.5),'#8a6038',[X,y,15.5])}for(const[a,b,z]of[[-15.9,-2.6,40.4],[2.6,26.4,40.4],[-15.9,-11.6,-9.2],[11.6,26.4,-9.2]]){for(let x=a;x<=b;x+=2.2)post(x,z);for(const y of[.45,.85])O.add(cube(b-a,.12,.07),'#8a6038',[(a+b)/2,y,z])}}
+ // Ausbaustufen: erscheinen, wenn das Wirtshaus wächst
+ {const G=()=>new Geo(),add=(l,g,gl)=>{const o=g.mesh();if(gl)o.add(gl.mesh(glow,false,false));o.visible=false;scene.add(o);stages.push([l,o])};
+  // 2 Blumenkästen, Bänke
+  let g=G();for(const x of[-8.8,-4.4,4.4,8.8]){g.add(box(1.4,.26,.3,.04),'#7a4a28',[x,1.75,8.5]);for(let i=0;i<9;i++)g.add(ico(.1,0),pick(['#e2483d','#ffcf52','#f2efe0','#e27aa0']),[x-.55+i*.14,1.95+rnd(.06),8.5+rnd(-.06,.06)]);for(let i=0;i<6;i++)g.add(ico(.1,0),'#6d9a3b',[x-.5+i*.2,1.87,8.56])}for(const x of[-7,7.6]){g.add(box(2.2,.1,.5,.03),'#a8703c',[x,.5,9.3]);for(const k of[-.9,.9])g.add(box(.12,.5,.45,.03),'#6b4022',[x+k,.25,9.3])}add(2,g);
+  // 5 Wimpelkette und Biergarten
+  g=G();for(let i=0;i<22;i++){const t=i/21,x=-10.5+t*21,y=4.0-Math.sin(t*Math.PI*3%Math.PI)*.45;g.add(cone(.17,.34,3),['#a02a22','#f2c04a','#2f5fb0'][i%3],[x,y,9.7],[Math.PI,0,0],[1,1,.2])}for(const[x,z]of[[7.5,12.5],[9.6,16]]){g.add(box(2.6,.12,1,.03),'#b57c45',[x,.85,z]);for(const k of[-1,1]){g.add(box(2.6,.09,.35,.02),'#a8703c',[x,.48,z+k*.85]);for(const q of[-1,1])g.add(box(.1,.48,.3,.02),'#6b4022',[x+q*1.1,.24,z+k*.85])}for(const q of[-1,1])g.add(box(.12,.85,.8,.02),'#6b4022',[x+q*1.1,.42,z]);foodGeo('bier',g,x-.5,.91,z);foodGeo('brot',g,x+.4,.91,z)}add(5,g);
+  // 10 Dachgauben
+  g=G();let l=G();for(const x of[-6,0,6]){g.add(box(2,1.9,2.6,.05),'#ead3a4',[x,6.4,5.6]);for(const k of[-1,1]){g.add(cube(.16,1.9,.2),TIM,[x+k*.95,6.4,6.9]);g.add(cube(1.6,.14,3.4),'#a8452c',[x+k*.62,7.72,5.6],[0,0,-k*.72])}g.add(cube(2,.16,.2),TIM,[x,7.3,6.9]);g.add(cube(2,.16,.2),TIM,[x,5.6,6.9]);l.add(cube(.9,.95,.06),'#ffd98a',[x,6.45,6.93]);g.add(cube(.07,.95,.1),TIM,[x,6.45,6.96]);g.add(cube(.9,.07,.1),TIM,[x,6.45,6.96])}add(10,g,l);
+  // 15 Trophäen und Banner innen
+  g=G();for(const z of[-5.8,-2.6]){g.add(box(.05,1.9,1.1,.02),'#a02a22',[11.0,2.9,z]);g.add(box(.07,.12,1.2,.02),'#f2c04a',[11,3.85,z]);g.add(cyl(.28,.28,.05,18),'#f2c04a',[10.96,3.0,z],[0,0,H])}for(const x of[-8.8,-3.9,3.9,8.8]){g.add(box(.7,.85,.1,.12),'#6b4022',[x+1.0,3.1,7.95]);g.add(ball(.2,14),'#8a5a32',[x+1,3.1,7.75],[0,0,0],[1,1,1.3]);for(const k of[-1,1]){g.add(cone(.04,.5,8),'#efe0bf',[x+1+k*.25,3.45,7.75],[0,0,-k*.6]);g.add(cone(.03,.28,8),'#efe0bf',[x+1+k*.4,3.5,7.75],[0,0,-k*1.2])}}add(15,g);
+  // 20 Bierbrunnen
+  g=G();g.add(cyl(1.5,1.6,.55,20),'#a39ba6',[7.5,.27,21]);g.add(cyl(1.3,1.3,.06,20),'#5fb0cf',[7.5,.54,21]);g.add(cyl(.2,.28,1.5,12),'#b5adb8',[7.5,1,21]);g.add(cyl(.75,.3,.25,18),'#a39ba6',[7.5,1.75,21]);g.add(cyl(.65,.65,.04,18),'#7fc6de',[7.5,1.88,21]);g.add(cyl(.2,.22,.45,14),'#f2b84a',[7.5,2.15,21]);g.add(ball(.2,12),'#fff6dd',[7.5,2.4,21],[0,0,0],[1.1,.5,1.1]);add(20,g);
+  // 45 goldene Dachzier
+  g=G();for(const x of[-12,-6,0,6,12]){g.add(cone(.16,1.3,10),'#f2c04a',[x,10,0]);g.add(ball(.2,12),'#ffd769',[x,9.5,0])}for(const k of[-1,1])g.add(tor(.5,.09,4.4,18),'#f2c04a',[k*12.2,9.7,0],[0,0,1]);add(45,g);
+  // Juwelierschmiede
+  const jx=JEWEL.x,jz=JEWEL.z;g=G();l=G();g.add(box(3,.14,1.1,.05),'#5b3326',[jx,1.0,jz]);g.add(box(2.8,.95,.9,.05),'#4a2a3a',[jx,.5,jz]);for(const[x,z]of[[-1.6,-.7],[1.6,-.7],[-1.6,1.5],[1.6,1.5]])g.add(cube(.15,3,.15),'#3a2030',[jx+x,1.5,jz+z]);for(let i=0;i<8;i++)g.add(box(.46,.08,2.7,.03),i%2?'#6b3a8a':'#e9d9a8',[jx-1.6+i*.46,3.05,jz+.4],[.16,0,0]);g.add(box(1.0,.06,.6,.02),'#2a1838',[jx-.8,1.1,jz]);Object.values(GEMS).forEach((q,i)=>{for(let k=0;k<2;k++)l.add(ico(.075,0),q.c,[jx-1.15+i*.24,1.19,jz-.13+k*.26],[i,k,0],1,.3)});g.add(cyl(.2,.24,.16,14),'#5c6068',[jx+.5,1.15,jz]);g.add(cyl(.05,.05,.3,10),'#8b929b',[jx+.5,1.3,jz]);g.add(tor(.13,.02,6.3,18),'#ffd769',[jx+1.05,1.3,jz],[.3,.4,0]);g.add(cyl(.02,.02,.3,8),'#7a5230',[jx+1.05,1.12,jz]);l.add(ball(.09,10),'#ffd473',[jx,2.55,jz+.3]);jewel=g.mesh();jewel.add(l.mesh(glow,false,false));jewel.visible=false;scene.add(jewel)}
  // Schild
  O.add(cyl(.12,.15,3.9,8),TIM,[4.6,1.95,12]);O.add(box(2.6,.16,.16,.03),TIM,[3.6,3.6,12]);
  {const c=document.createElement('canvas');c.width=512;c.height=320;const x=c.getContext('2d');const draw=()=>{x.fillStyle='#7a2f22';x.fillRect(0,0,512,320);x.strokeStyle='#f0c45a';x.lineWidth=14;x.strokeRect(16,16,480,288);x.fillStyle='#ffe2a0';x.textAlign='center';x.font='700 104px "Grenze Gotisch",serif';x.fillText('Goldhain',256,140);x.font='600 82px "Grenze Gotisch",serif';x.fillText('Brauerei',256,238);t.needsUpdate=true};const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;draw();document.fonts?.load('700 90px "Grenze Gotisch"').then(draw).catch(()=>{});const m=new THREE.Mesh(new THREE.BoxGeometry(2.3,1.44,.12),[0,0,0,0,1,1].map(k=>k?new THREE.MeshStandardMaterial({map:t,roughness:.8}):new THREE.MeshStandardMaterial({color:'#5b3519'})));m.position.set(3.3,2.7,12);m.castShadow=true;scene.add(m);ups.push(t=>m.rotation.x=Math.sin(t*1.1)*.05)}
@@ -132,7 +148,7 @@ export function makeWorld(low){
  scene.add(O.mesh());scene.add(Lm.mesh(glow,false,false));
  // Bäume
  const spots=[];for(let i=0;i<900&&spots.length<(low?90:150);i++){const a=rnd(6.3),r=rnd(18,78),x=4+Math.sin(a)*r,z=6+Math.cos(a)*r;if((x>-17&&x<28&&z>-13&&z<34)||pathD(x,z)<4||[[-24,2],[-20,-17],[0,-24],[20,-20],[33,-6],[31,20]].some(h=>Math.hypot(h[0]-x,h[1]-z)<7)||spots.some(s=>Math.hypot(s[0]-x,s[1]-z)<3))continue;spots.push([x,z])}
- spots.push([-13.5,-10.5],[13.5,-11.5],[27,-4],[27,11],[-18.5,9.5],[11,24],[-10,25],[24,14]);
+ spots.push([-13.5,-10.5],[13.5,-11.5],[27,-4],[27,11],[-18.5,9.5],[11,24],[-10,25],[-19,14]);
  for(let v=0;v<3;v++){const g=new Geo(),cs=[['#f0b02c','#e59a22','#ffcf52'],['#e2852a','#d9701f','#f5a83a'],['#d8b83a','#b9a52f','#f2d85a']][v];g.add(cyl(.2,.38,3.2,7),v===2?'#e6dcc6':'#6b4527',[0,1.6,0],[.04,0,.05],1,.35);for(let i=0;i<8;i++){const a=i*2.4,r=i?1.25:0;g.add(ico(i?rnd(1.05,1.5):1.7,1),cs[i%3],[Math.cos(a)*r,3.7+(i%3)*.75+(i?0:.9),Math.sin(a)*r],[i,i,0],[1,.86,1],.42)}
   const mine=spots.filter((_,i)=>i%3===v),m=new THREE.InstancedMesh(g.geometry(),mat,mine.length),o=new THREE.Object3D();mine.forEach(([x,z],i)=>{o.position.set(x,hill(x,z)-.1,z);o.rotation.y=rnd(6);o.scale.setScalar(rnd(.95,1.7));o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;scene.add(m)}
  // Gras
@@ -141,6 +157,7 @@ export function makeWorld(low){
  const LN=low?60:130,leaf=new THREE.InstancedMesh(new THREE.PlaneGeometry(.17,.12),new THREE.MeshBasicMaterial({color:'#ffbe3d',side:THREE.DoubleSide}),LN),ld=[...Array(LN)].map(()=>[rnd(-26,34),rnd(0,11),rnd(-16,34),rnd(6)]),lo=new THREE.Object3D();leaf.frustumCulled=false;scene.add(leaf);
  const graves=new THREE.Group();scene.add(graves);
  return {scene,sun,st,tables,walls,interior,
+  house(l,j){for(const[n,o]of stages)o.visible=l>=n;jewel.visible=!!j},
   portal(d){pulse=1;if(d)dark=1},
   graves(list){graves.traverse(o=>o.geometry?.dispose());graves.clear();const g=new Geo();list.forEach((d,i)=>{const[x,z]=gravePos(i);g.add(box(.72,.95,.2,.09),['#a39ba6','#918a96','#b5adb8'][i%3],[x,.42,z],[-.06,0,(i%5-2)*.03]);g.add(box(1,.18,.4,.05),'#79737f',[x,.06,z]);g.add(box(.7,.14,1.2,.06),'#7a5a34',[x,.03,z+.8]);g.add(box(.08,.4,.04,.01),'#6d6672',[x,.5,z+.11]);g.add(box(.26,.08,.04,.01),'#6d6672',[x,.58,z+.11]);g.add(ico(.09,0),pick(['#ffcf52','#f2efe0','#e2607a']),[x+.2,.18,z+.4])});if(list.length)graves.add(g.mesh())},
   update(t,dt,cam,brewing){
