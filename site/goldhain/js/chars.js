@@ -18,6 +18,16 @@ export function foodGeo(id,g=new Geo(),x=0,y=0,z=0){
  else if(id==='schnaps'){a(cyl(.075,.085,.16,8),'#e2512b',[0,.1,0]);a(cyl(.03,.05,.08,8),'#e2512b',[0,.21,0]);a(ball(.03,6),'#7a5230',[0,.26,0])}
  return g}
 
+// Kleine Auslage-Modelle für den Ausrüstungsstand
+export function gearGeo(g,i,x,y,z){const c=i.gem?GEMS[i.gem].c:TCOL[i.t],q=QUAL[i.q].c,a=(p,k,o,r,s,sh)=>g.add(p,k,[x+o[0],y+o[1],z+o[2]],r,s,sh);
+ if(i.gem){a(box(.3,.08,.3,.03),'#4a2a4a',[0,.04,0]);a(tor(i.slot==='ring'?.07:.12,.016,6.3,18),'#ffd769',[0,.13,0],[1.2,0,0]);a(ico(.05,0),c,[0,.17,.08])}
+ else if(i.kind==='schwert'){a(box(.1,.02,.62,.008),c,[0,.05,-.08]);a(box(.28,.05,.06,.02),q,[0,.05,.25]);a(cyl(.025,.025,.2,8),'#4a2d1a',[0,.05,.36],[1.57,0,0])}
+ else if(i.kind==='bogen'){a(tor(.4,.025,2.4,18),c,[-.2,.05,0],[1.57,0,1.2]);a(cyl(.006,.006,.72,5),'#f3ead6',[.0,.05,0],[1.57,0,0]);a(ball(.04,8),q,[.19,.05,0])}
+ else if(i.kind==='stab'){a(cyl(.025,.03,.8,8),'#6b4022',[0,.05,0],[1.57,0,0]);a(ico(.08,0),c,[0,.07,-.42]);a(tor(.05,.015,6.3,12),q,[0,.05,-.33])}
+ else if(i.slot==='kopf'){a(ball(.17,16),c,[0,.15,0],[0,0,0],[1,.95,1.05]);a(tor(.165,.02,6.3,18),q,[0,.13,0],[1.57,0,0]);a(cone(.05,.14,8),q,[0,.34,0])}
+ else if(i.slot==='brust'){a(lathe([[0,0],[.15,0],[.13,.14],[.19,.36],[.08,.42],[0,.42]],16),c,[0,.02,0],[0,0,0],[1,1,.7]);for(const s of[-1,1])a(ball(.08,10),c,[s*.19,.36,0],[0,0,0],[1,.7,1]);a(box(.03,.3,.03,.01),q,[0,.22,.13])}
+ else for(const s of[-1,1]){a(cyl(.06,.055,.2,10),c,[s*.09,.13,-.04]);a(ball(.065,10),c,[s*.09,.05,.05],[0,0,0],[.9,.7,1.5]);a(tor(.062,.014,6.3,12),q,[s*.09,.23,-.04],[1.57,0,0])}
+ return g}
 // Modell: Beine/Arme/Kopf als eigene Teile, damit sie sich bewegen können
 const shade=(c,f)=>'#'+new THREE.Color(c).multiplyScalar(f).getHexString();
 export function makeChar(o){

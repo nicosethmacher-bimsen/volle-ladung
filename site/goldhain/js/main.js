@@ -97,7 +97,7 @@ export function step(dt){t+=dt;const p=G.player;let sp=0;
  if(has){aL.position.set(-.2,-.29,-.56);aL.rotation.set(.1,-.12,0);aR.position.set(.2,-.29,-.56-w*.12);aR.rotation.set(.1,.12,0);tm.position.z=-.74-w*.06}
  else{aL.position.set(-.36*n,-.34,-.52);aL.rotation.set(.25,-.3,.1);aR.position.set(.34*n-w*.16,-.33+w*.14,-.52-w*.28);aR.rotation.set(.25,.3,-.1)}
  G.W.update(t,dt,cam,!!G.S.brew);UI.forgeTick(dt)}
-let uiT=0;const MK={desk:['Questpult',8.5,1.9,-5],portal:['Portal',22,3,3],forge:['Amboss',16.3,1.7,-5],alch:['Trankkessel',14.6,1.9,9.6],kettle:['Braukessel',-9.7,2,-5.6],juw:['Juweliertisch',21.6,1.7,12.4]};
+let uiT=0;const MK={desk:['Questpult',8.5,1.9,-5],portal:['Portal',22,3,3],forge:['Amboss',16.3,1.7,-5],alch:['Trankkessel',14.6,1.9,9.6],kettle:['Braukessel',-9.7,2,-5.6],stand:['Ausrüstungsstand',17,2,-1.05],juw:['Juweliertisch',21.6,1.7,12.4]};
 export function overlay(dt){if(!play)return;aimed=UI.U.open?null:pickAt(0,0,3.6);UI.prompt(aimed);UI.labels(proj,cam.position);
  if(UI.U.way&&G.atSpot(UI.U.way))UI.U.way=null;const m=MK[UI.U.way||G.goalNow()?.m],e=$('#mark');if(m&&Math.hypot(m[1]-cam.position.x,m[3]-cam.position.z)>4){v.set(m[1],m[2],m[3]).applyMatrix4(cam.matrixWorldInverse);const back=v.z>0,q=proj(m[1],m[2],m[3]),W=innerWidth,H=innerHeight;let x=q?q.x:(v.set(m[1],m[2],m[3]).applyMatrix4(cam.matrixWorldInverse).x>0?W:0),y=q&&!back?q.y:H*.42;x=clamp(x,70,W-70);y=clamp(y,small()?170:130,H*.62);e.hidden=false;e.textContent=`${m[0]} ${Math.round(Math.hypot(m[1]-cam.position.x,m[3]-cam.position.z))} m`;e.style.transform=`translate(${x|0}px,${y|0}px) translate(-50%,-50%)`}else e.hidden=true;
  $('#hint').hidden=!(noLock&&!touch);

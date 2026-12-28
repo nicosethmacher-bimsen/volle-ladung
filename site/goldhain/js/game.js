@@ -1,19 +1,19 @@
 // Spielregeln: Gäste, Helden, Quests, Handwerk
 import * as D from './data.js';
 import {clamp,rnd,ri,pick,menu,MENU,STATION_X,UPG} from './data.js';
-import {hill,makeWorld,TABLES,PORTAL,FORGE,CAULDRON,DESK,KETTLE,JEWEL,BUNKS,BEDY,gravePos} from './world.js';
+import {hill,makeWorld,TABLES,PORTAL,FORGE,CAULDRON,DESK,KETTLE,JEWEL,BUNKS,BEDY,STAND,gravePos} from './world.js';
 import * as Ch from './chars.js';
 import {Geo} from './build.js';
 import {sfx} from './audio.js';
 
 // ---------- Zustand ----------
-export const fresh=()=>({v:1,gold:60,lvl:1,rep:0,stock:{bier:12,brot:10,mett:8},hops:12,gems:{rubin:0,smaragd:0,saphir:0,diamant:0},gv:2,mats:{holz:[0,0,0,0,0,0],erz:[0,0,0,0,0,0],leder:[0,0,0,0,0,0],stoff:[0,0,0,0,0,0],kraut:[0,0,0,0,0,0]},pots:{heil:1,kraft:0,glueck:0,eile:0},inv:[],heroes:[],quests:[],graves:[],upg:Object.fromEntries(Object.keys(UPG).map(k=>[k,0])),brew:null,goal:0,st:{served:0,sent:0,won:0,lost:0,crafted:0,equipped:0,brewed:0,earned:0,goods:0,jewels:0},uid:1,at:0});
+export const fresh=()=>({v:1,gold:60,lvl:1,rep:0,stock:{bier:12,brot:10,mett:8},hops:12,gems:{rubin:0,smaragd:0,saphir:0,diamant:0},gv:3,aus:[],mats:{holz:[0,0,0,0,0,0],erz:[0,0,0,0,0,0],leder:[0,0,0,0,0,0],stoff:[0,0,0,0,0,0],kraut:[0,0,0,0,0,0]},pots:{heil:1,kraft:0,glueck:0,eile:0},inv:[],heroes:[],quests:[],graves:[],upg:Object.fromEntries(Object.keys(UPG).map(k=>[k,0])),brew:null,goal:0,st:{served:0,sent:0,won:0,lost:0,crafted:0,equipped:0,brewed:0,earned:0,goods:0,jewels:0,sold:0},uid:1,at:0});
 export let S=fresh();
 export let W,scene;
 export const units=[];export let player;
 const hooks={toast(){},log(){},float(){},open(){},refresh(){},result(){}};
 export const on=o=>Object.assign(hooks,o);
-let slots=Array(8).fill(null),qq=[],seats=[],beds=[],tGuest=3,tHero=14,helpers=[],bard=null,T=0;
+let slots=Array(8).fill(null),qq=[],sq=[null,null,null],seats=[],beds=[],tGuest=3,tHero=14,helpers=[],bard=null,T=0;
 export const tray=()=>player.tray;
 export const trayMax=()=>4+2*S.upg.tablett;
 export const barMax=(l=S.lvl)=>Math.min(8,2+Math.floor(l/5));
@@ -34,6 +34,7 @@ function buildGrid(){
  for(let i=0;i<3+S.upg.tisch;i++)disc(...TABLES[i],1.2);
  block(FORGE.x-1.1,FORGE.z-.3,FORGE.x+.5,FORGE.z+.3,.2);block(FORGE.x-2.2,FORGE.z-3.6,FORGE.x+4,FORGE.z-1.2,.1);disc(FORGE.x+3.2,FORGE.z-.4,.7);
  disc(CAULDRON.x,CAULDRON.z,1.1);block(CAULDRON.x+1.8,CAULDRON.z-.2,CAULDRON.x+4.2,CAULDRON.z+.8,.1);
+ block(STAND.x-1.5,STAND.z-.55,STAND.x+1.5,STAND.z+.55,.1);
  for(let i=0;i<=S.upg.betten;i++){const b=BUNKS[i],q=b.ry?[1.15,.5]:[.5,1.15];block(b.x-q[0],b.z-q[1],b.x+q[0],b.z+q[1],.05)}
  if(S.upg.juwelier)block(JEWEL.x-1.5,JEWEL.z-.5,JEWEL.x+1.5,JEWEL.z+.5,.1);if(S.lvl>=20)disc(7.5,21,1.7);if(S.lvl>=5){block(6.2,11.2,8.8,13.8,.1);block(8.3,14.7,10.9,17.3,.1)}
  block(PORTAL.x-.2,PORTAL.z-4,26,PORTAL.z+4,.1);disc(PORTAL.x,PORTAL.z-2.6,1);disc(PORTAL.x,PORTAL.z+2.6,1);
@@ -125,13 +126,40 @@ function sit(u,t){const f=seats.filter(s=>!s.u);if(!f.length)return false;const 
 // Verletzte legen sich ins Bett
 function goBed(u){const d=beds.find(d=>!d.u);if(!d)return false;stand(u);d.u=u;u.bed=d;u.state='bed';u.go(...d.b.s,()=>{const b=d.b,y=b.ry;u.mode='lie';u.x=b.x+Math.sin(y)*1.02;u.z=b.z+Math.cos(y)*1.02;u.y=BEDY[d.k]+.27*u.m.h;u.ry=y;u.want=y;W.cover(d.i,d.k,true);hooks.log('sys',`${u.name} legt sich schlafen.`)});return true}
 export function healPot(h){if(!h.hurt)return;if(!(S.pots.heil>0))return no('Du hast keinen Heiltrank. '+h.name+' braucht noch etwas Schlaf.');S.pots.heil--;h.hurt=.01;sfx.brew();hooks.toast('',h.name+' trinkt den Heiltrank und steht auf.','ok');hooks.refresh()}
-function stand(u){if(u.bed){const d=u.bed;d.u=null;u.bed=null;W.cover(d.i,d.k,false);if(u.mode==='lie'){u.x=d.b.s[0];u.z=d.b.s[1]}u.want=undefined}if(u.seat){u.seat.u=null;u.seat=null}u.mode='idle';u.y=0;u.hold()}
+// ---------- Ausrüstungsstand ----------
+// Gewünscht wird nur, was im Lager liegt oder aus dem Material herstellbar ist, das andere Aufträge nicht schon brauchen
+const sPos=i=>[STAND.x-.95+i*.95,STAND.z+1.25];
+export const matches=w=>S.inv.filter(i=>i.slot===w.slot&&i.kind===w.kind&&i.t===w.t);
+export const orders=()=>sq.filter(u=>u&&u.wish);
+const wishes=(cls,lvl,cur,skip)=>{const free=Object.fromEntries(Object.entries(S.mats).map(([k,a])=>[k,[...a]])),used={};
+ for(const u of sq)if(u&&u!==skip&&u.wish){const w=u.wish,k=w.slot+w.kind+w.t;if(matches(w).length>(used[k]||0))used[k]=(used[k]||0)+1;else{const c=D.recipe(w.slot,w.kind,w.t);for(const m in c)free[m][w.t]-=c[m]}}
+ const o=[];for(const c of cls?[cls]:Object.keys(D.CLASSES))for(const slot of D.FSLOTS)for(let t=0;t<=S.upg.schmiede;t++){const C=D.CLASSES[c],kind=slot==='waffe'?C.wp:C.arm;if(lvl&&lvl<D.reqLvl(t))continue;if(cur?.[slot]&&cur[slot].t>=t)continue;
+  const c2=D.recipe(slot,kind,t),inv=matches({slot,kind,t}).length>(used[slot+kind+t]||0);if(inv||Object.entries(c2).every(([m,n])=>free[m][t]>=n))o.push({cls:c,slot,kind,t})}return o};
+export const canMake=w=>matches(w).length>0||canPay(D.recipe(w.slot,w.kind,w.t),w.t);
+const wn=w=>D.gearName(w.slot,w.kind,w.t);
+const top=o=>{const m=Math.max(...o.map(w=>w.t));return pick(Math.random()<.65?o.filter(w=>w.t===m):o)};
+const ausFit=h=>S.aus.filter(i=>fits(h,i)&&h.lvl>=D.reqLvl(i.t)&&D.gearBonus(i)>D.gearBonus(h.gear[i.slot])&&(isGuild(h)?h.purse>=D.gearPrice(i):true))[0];
+function leaveStand(u){const i=sq.indexOf(u);if(i>=0)sq[i]=null;u.wish=null}
+function joinStand(u){const h=u.hero,i=sq.indexOf(null);if(i<0)return false;const a=ausFit(h);let w=null;
+ if(!a){let o=wishes(h.cls,h.lvl,h.gear);if(isGuild(h))o=o.filter(w=>h.purse>=D.gearPrice({...w,q:1}));if(!o.length)return false;w=top(o)}
+ stand(u);sq[i]=u;u.state='stand';u.wish=w;u.pat=u.max=(isGuild(h)?150:280)/pace;u.look=a?3:0;u.chk=2;u.go(...sPos(i),()=>{if(w)hooks.log('say',pick([`Ich suche etwas Gutes: ${wn(w)}.`,`Habt Ihr das am Stand: ${wn(w)}?`,`Mein Gold liegt bereit. Gewünscht: ${wn(w)}.`]),u.name)},Math.PI);return true}
+export function sellTo(u,it,from='inv'){const h=u.hero,p=D.gearPrice(it),a=S[from],i=a.indexOf(it);if(i<0)return;if(isGuild(h)){if(h.purse<p)return no(`${h.name} hat nur ${Math.floor(h.purse)} Gold im Beutel.`);h.purse-=p}a.splice(i,1);const o=h.gear[it.slot];h.gear[it.slot]=it;if(o&&isGuild(h))S.inv.push(o);u.remodel(Ch.heroChar(h));
+ gold(p,u);rep(8+it.t*7+it.q*4);stat('sold');hooks.log('loot',`${h.name} kauft: ${it.n} für ${p} Gold.`);if(from==='aus')W.wares(S.aus);leaveStand(u);u.state='hang';u.wait=1.5;u.mode='idle';hooks.refresh()}
+export function toAus(it){if(S.aus.length>=4)return no('Die Auslage ist voll.');const i=S.inv.indexOf(it);if(i<0)return;S.inv.splice(i,1);S.aus.push(it);W.wares(S.aus);sfx.take();hooks.refresh()}
+export function fromAus(it){const i=S.aus.indexOf(it);if(i<0)return;S.aus.splice(i,1);S.inv.push(it);W.wares(S.aus);hooks.refresh()}
+// Durchreisende Kundschaft: Klasse und Stufe richten sich nach dem, was du liefern kannst
+function customer(){if(!sq.includes(null))return;const h=newHero();h.lvl=Math.max(1,Math.min(60,S.lvl+ri(0,6)));if(S.aus.length&&Math.random()<.6){const a=pick(S.aus);const c=a.gem?h.cls:pick(Object.keys(D.CLASSES).filter(k=>a.slot==='waffe'?D.CLASSES[k].wp===a.kind:D.CLASSES[k].arm===a.kind));h.cls=c;h.lvl=Math.max(h.lvl,D.reqLvl(a.t))}else{const o=wishes();if(!o.length)return;const w=top(o);h.cls=w.cls;h.lvl=Math.max(h.lvl,D.reqLvl(w.t))}
+ const u=heroUnit(h,rnd(-1,1),45.5);u.kunde=true;if(!joinStand(u))u.remove()}
+function standAI(u,dt){if(u.path.length)return;u.pat-=dt;if(u.look){if((u.look-=dt)<=0){u.look=0;const a=ausFit(u.hero);if(a)return sellTo(u,a,'aus');u.look=.01;u.pat=0}}
+ else if((u.chk-=dt)<0){u.chk=2;const a=ausFit(u.hero);if(a)return sellTo(u,a,'aus');if(!canMake(u.wish)){const o=wishes(u.hero.cls,u.hero.lvl,u.hero.gear,u).filter(w=>u.kunde||u.hero.purse>=D.gearPrice({...w,q:1}));if(o.length){u.wish=top(o);hooks.log('say',`Dann nehme ich lieber das hier: ${wn(u.wish)}.`,u.name);hooks.refresh()}else{hooks.log('say','Ich schaue später noch einmal vorbei.',u.name);u.pat=0}}}
+ if(u.pat<=0){leaveStand(u);if(u.kunde)leave(u);else idleHero(u);hooks.refresh()}}
+function stand(u){leaveStand(u);if(u.bed){const d=u.bed;d.u=null;u.bed=null;W.cover(d.i,d.k,false);if(u.mode==='lie'){u.x=d.b.s[0];u.z=d.b.s[1]}u.want=undefined}if(u.seat){u.seat.u=null;u.seat=null}u.mode='idle';u.y=0;u.hold()}
 function leave(u){stand(u);u.state='leave';u.want=undefined;u.go(rnd(-1.2,1.2),45.5,()=>u.remove())}
 function spawnGuest(){if(freeSlot()<0)return;const u=new Unit('guest',Ch.guestChar(),rnd(-1.5,1.5),45.5,{name:pick(['Bauer','Händler','Müller','Reisende','Jungbrauer','Kräuterfrau','Schäfer','Bergmann','Pilger','Fuhrmann']),sp:rnd(1.9,2.4)});if(!joinBar(u))u.remove()}
 
 // ---------- Helden ----------
 const qPos=i=>[DESK.x,-3.4+i*1.3];
-function newHero(){const race=pick(Object.keys(D.RACES)),cls=pick(Object.keys(D.CLASSES)),l=S.heroes.length<2&&S.lvl<3?ri(1,2):ri(1,Math.min(50,S.lvl));return{id:S.uid++,name:D.heroName(race),race,cls,lvl:l,xp:0,gear:{},fed:false,hurt:0,done:0,look:Ch.randomLook(race)}}
+function newHero(){const race=pick(Object.keys(D.RACES)),cls=pick(Object.keys(D.CLASSES)),l=S.heroes.length<2&&S.lvl<3?ri(1,2):ri(1,Math.min(50,S.lvl));return{id:S.uid++,name:D.heroName(race),race,cls,lvl:l,xp:0,gear:{},fed:false,hurt:0,done:0,purse:0,look:Ch.randomLook(race)}}
 export const unitOf=h=>units.find(u=>u.hero===h||u.hero?.id===h.id);
 self.__mk=(h,x,z)=>new Unit('puppe',Ch.heroChar(h),x,z,{ry:Math.PI,want:Math.PI});
 function heroUnit(h,x,z,o){return new Unit('hero',Ch.heroChar(h),x,z,{hero:h,name:h.name,sp:2.5,slot:-1,...o})}
@@ -157,7 +185,7 @@ function finish(q){
  const roll=Math.random(),mn=D.qName(q),zone=D.qZone(q),r={hero:h,q,mn,zone,roll:Math.max(1,Math.ceil(roll*100)),need:Math.round(q.ok*100),loot:[]};h.fed=false;W.portal();sfx.portal();
  const lm=1+(q.pot.glueck?.5:0)+Math.min(1,D.gemVal(h,'smaragd')),t=q.good?Math.min(5,Math.floor((q.ql-1)/11)):q.t,
   give=f=>{if(q.good){const b=q.good==='bier',v=b?S.hops:(S.stock[q.good]||0),w=Math.round(D.portions(q)*f),n=Math.max(0,Math.min(cap()-v,w));if(b)S.hops+=n;else S.stock[q.good]=v+n;if(n)r.loot.push(`${mn} für ${n} Portionen`);if(n<w)r.loot.push('der Rest passte nicht in den Keller')}else{const n=Math.floor(q.amt*f);S.mats[q.mat][q.t]+=n;if(n)r.loot.push(`${n} × ${mn}`)}};
- if(roll<q.ok){r.res='ok';give(lm);if(q.good)stat('goods');if(Math.random()<.18){const p=pick(Object.keys(D.POTIONS));S.pots[p]++;r.loot.push('1 × '+D.POTIONS[p].n)}if(Math.random()<.3){const m=pick(Object.keys(D.MATS).filter(k=>k!==q.mat||q.good)),k=ri(1,3);S.mats[m][t]+=k;r.loot.push(`${k} × ${D.MATS[m].t[t]}`)}
+ if(roll<q.ok){r.res='ok';give(lm);h.purse=(h.purse||0)+q.reward;if(q.good)stat('goods');if(Math.random()<.18){const p=pick(Object.keys(D.POTIONS));S.pots[p]++;r.loot.push('1 × '+D.POTIONS[p].n)}if(Math.random()<.3){const m=pick(Object.keys(D.MATS).filter(k=>k!==q.mat||q.good)),k=ri(1,3);S.mats[m][t]+=k;r.loot.push(`${k} × ${D.MATS[m].t[t]}`)}
   if(q.ql>=30){if(Math.random()<.11){const g=pick(Object.keys(D.GEMS));S.gems[g]++;r.rare=D.GEMS[g].n;r.loot.push('1 × '+D.GEMS[g].n)}else if(Math.random()<.025){const g=pick(Object.keys(D.GEMS)),sl=pick(['hals','ring']),it={id:S.uid++,slot:sl,kind:'schmuck',gem:g,t,q:ri(1,3),n:D.jewelName(sl,g,t)};S.inv.push(it);r.rare=it.n;r.loot.push(it.n)}}
   h.done++;const up=xp(h,q,1);r.up=up;sfx.win();rep(8+Math.round(q.ql*1.3));stat('won');back(h)}
  else{S.gold+=q.reward;if(roll>1-q.dead){r.res='dead';S.st.lost++;S.graves.push({n:h.name,l:h.lvl,c:h.cls,z:zone});S.heroes=S.heroes.filter(x=>x!==h);W.portal(true);W.graves(S.graves.slice(-18));sfx.death();hooks.log('bad',`${h.name} ist gefallen: ${zone}, Stufe ${h.lvl}.`)}
@@ -167,8 +195,8 @@ function finish(q){
  hooks.result(r);goal();hooks.refresh()}
 function xp(h,q,f){const g=(80+q.ql*17)*(.7+q.amt/24*.5)*clamp(1+(q.ql-h.lvl)*.08,.1,1.6)*f;h.xp+=Math.round(g);let up=0;while(h.lvl<60&&h.xp>=D.xpNeed(h.lvl)){h.xp-=D.xpNeed(h.lvl);h.lvl++;up++}if(h.lvl>=60)h.xp=0;if(up)hooks.log('sys',`${h.name} ist jetzt Stufe ${h.lvl}.`);return up}
 function back(h){const u=heroUnit(h,PORTAL.x-.2,PORTAL.z,{ry:-Math.PI/2});u.state='back';u.go(PORTAL.x-3,PORTAL.z,()=>idleHero(u))}
-function idleHero(u){const h=u.hero;if(h.hurt){if(goBed(u))return;if(!sit(u,2)){u.state='hang';u.go(rnd(13,18),rnd(1.5,4.5))}return}
- if(!h.fed&&Math.random()<.85&&joinBar(u))return;if(joinQ(u))return;if(!sit(u,4)){u.state='hang';u.wait=4;u.go(rnd(13,18),rnd(1.5,4.5))}}
+function idleHero(u){if(u.kunde)return leave(u);const h=u.hero;if(h.hurt){if(goBed(u))return;if(!sit(u,2)){u.state='hang';u.go(rnd(13,18),rnd(1.5,4.5))}return}
+ if(!u.kunde&&Math.random()<.6&&joinStand(u))return;if(!h.fed&&Math.random()<.85&&joinBar(u))return;if(joinQ(u))return;if(!sit(u,4)){u.state='hang';u.wait=4;u.go(rnd(13,18),rnd(1.5,4.5))}}
 function recruit(){const h=newHero(),u=heroUnit(h,rnd(-1,1),45.5);u.max=u.pat=150;if(!joinQ(u))u.remove();else hooks.log('sys',`${h.name}, ${D.CLASSES[h.cls].n} der Stufe ${h.lvl}, sucht eine Quest.`)}
 
 // ---------- Handwerk ----------
@@ -192,14 +220,15 @@ export function targets(){
  a.push({k:'kettle',p:[KETTLE.x,1.6,KETTLE.z],at:[-8,-5.6],r:1.2,t:S.brew?`Sud kocht noch ${Math.ceil(S.brew.rem)} Sek.`:S.hops?`Bier brauen (${Math.min(brewSize(),S.hops)} Krüge)`:'Kessel ohne Hopfen',f:()=>brewStart()});
  a.push({k:'forge',p:[FORGE.x-.3,1,FORGE.z],at:[FORGE.x-.3,FORGE.z+1.1],r:1.2,t:'Am Amboss schmieden',f:()=>hooks.open('schmiede')});
  if(S.upg.juwelier)a.push({k:'juw',p:[JEWEL.x,1.1,JEWEL.z],at:[JEWEL.x,JEWEL.z-1.3],r:1.2,t:'Schmuck fertigen',f:()=>hooks.open('juwelier')});
+ a.push({k:'stand',p:[STAND.x,1.15,STAND.z],at:[STAND.x,STAND.z-1.15],r:1.1,t:'Ausrüstungsstand',f:()=>hooks.open('stand')});
  a.push({k:'alch',p:[CAULDRON.x,1,CAULDRON.z],at:[CAULDRON.x,CAULDRON.z-1.6],r:1.1,t:'Tränke brauen',f:()=>hooks.open('alchemie')});
  a.push({k:'desk',p:[DESK.x,1.2,DESK.z],at:[DESK.x,DESK.z-1.1],r:1.2,t:'Questpult öffnen',f:()=>hooks.open('quest')});
  a.push({k:'portal',p:[PORTAL.x,2.3,PORTAL.z],at:[PORTAL.x-3,PORTAL.z],r:2,t:'Laufende Quests ansehen',f:()=>hooks.open('helden')});
  S.graves.slice(-18).forEach((g,i)=>{const[x,z]=gravePos(i);a.push({k:'g'+i,p:[x,.6,z],at:[x,z+1.1],r:.5,t:'Grabstein lesen',f:()=>hooks.toast('Hier ruht '+g.n,`${D.CLASSES[g.c].n}, Stufe ${g.l}. Gefallen: ${g.z}.`,'dead')})});
- for(const u of units){if(u.slot>=0&&u.slot<4&&u.state==='bar')a.push({k:'u'+u.id,u,p:[u.x,1.2,u.z],at:[slotPos(u.slot)[0],-5.35],r:.7,t:`${u.name} bedienen`,f:()=>serve(u)});else if(u.hero?.hurt)a.push({k:'u'+u.id,u,p:u.mode==='lie'?[u.bed.b.x,u.y,u.bed.b.z]:[u.x,1.2,u.z],at:u.bed?u.bed.b.s:[u.x,u.z+1.1],r:.6,t:`${u.name} erholt sich noch ${Math.ceil(u.hero.hurt)} Sek. (Heiltrank geben)`,f:()=>healPot(u.hero)});else if(u.hero)a.push({k:'u'+u.id,u,p:[u.x,1.2,u.z],at:u.state==='quest'?[DESK.x-(0),DESK.z-1.1]:[u.x,u.z+1.1],r:.7,t:`${u.name}: Quest vergeben`,f:()=>hooks.open('quest',u.hero)})}
+ for(const u of units){if(u.slot>=0&&u.slot<4&&u.state==='bar')a.push({k:'u'+u.id,u,p:[u.x,1.2,u.z],at:[slotPos(u.slot)[0],-5.35],r:.7,t:`${u.name} bedienen`,f:()=>serve(u)});else if(u.state==='stand')a.push({k:'u'+u.id,u,p:[u.x,1.2,u.z],at:[u.x,STAND.z-1.15],r:.7,t:`${u.name} möchte Ausrüstung kaufen`,f:()=>hooks.open('stand')});else if(u.kunde){}else if(u.hero?.hurt)a.push({k:'u'+u.id,u,p:u.mode==='lie'?[u.bed.b.x,u.y,u.bed.b.z]:[u.x,1.2,u.z],at:u.bed?u.bed.b.s:[u.x,u.z+1.1],r:.6,t:`${u.name} erholt sich noch ${Math.ceil(u.hero.hurt)} Sek. (Heiltrank geben)`,f:()=>healPot(u.hero)});else if(u.hero)a.push({k:'u'+u.id,u,p:[u.x,1.2,u.z],at:u.state==='quest'?[DESK.x-(0),DESK.z-1.1]:[u.x,u.z+1.1],r:.7,t:`${u.name}: Quest vergeben`,f:()=>hooks.open('quest',u.hero)})}
  return a}
 // Handwerk geht nur direkt an der Station
-export const SPOT={forge:['Amboss',FORGE.x-.3,FORGE.z],alch:['Trankkessel',CAULDRON.x,CAULDRON.z],juw:['Juweliertisch',JEWEL.x,JEWEL.z],kettle:['Braukessel',KETTLE.x,KETTLE.z]};
+export const SPOT={forge:['Amboss',FORGE.x-.3,FORGE.z],alch:['Trankkessel',CAULDRON.x,CAULDRON.z],stand:['Ausrüstungsstand',STAND.x,STAND.z],juw:['Juweliertisch',JEWEL.x,JEWEL.z],kettle:['Braukessel',KETTLE.x,KETTLE.z]};
 export const dist=k=>Math.hypot(SPOT[k][1]-player.x,SPOT[k][2]-player.z);
 export const atSpot=k=>dist(k)<3.9;
 export function use(t){player.go(t.at[0],t.at[1],()=>{player.want=Math.atan2(t.p[0]-player.x,t.p[2]-player.z);t.f()})}
@@ -217,11 +246,12 @@ function helperAI(u,dt){
  const need=[...u.job.order];for(const t of u.tray){const i=need.indexOf(t);if(i>=0)need.splice(i,1)}
  if(need.length){const id=need[0],x=STATION_X[MENU.findIndex(m=>m.id===id)];u.go(x,-6.1,()=>{u.want=Math.PI;if(!take(id,u))u.job=null;u.wait=.7})}
  else{const j=u.job;u.go(slotPos(j.slot)[0]+.4,-5.35,()=>{u.want=0;serve(j,u);u.job=null;u.wait=.9})}}
-let pfail=0,pace=1;export const setPace=p=>{pace=p};
+let tKunde=40,pfail=0,pace=1;export const setPace=p=>{pace=p};
 export function tick(dt){
  T+=dt;const gc=4+S.upg.tisch*2+Math.min(5,S.lvl/3),bm=barMax();
  if((tGuest-=dt)<0){tGuest=rnd(.8,1.3)*Math.max(11,30-S.lvl*.7)/pace;if(units.filter(u=>u.kind==='guest'&&u.state!=='leave').length<gc&&slots.filter(Boolean).length<bm)spawnGuest()}
  if((tHero-=dt)<0){tHero=rnd(45,80)*(heroMax()-S.heroes.length>4?.6:1);const rec=qq.filter(u=>!isGuild(u.hero)).length;if(S.heroes.length+rec<heroMax()&&rec<2)recruit()}
+ if((tKunde-=dt)<0){tKunde=rnd(60,105)/pace;if(S.lvl>1||S.st.crafted)customer()}
  if(S.brew&&(S.brew.rem-=dt)<=0){S.stock.bier=(S.stock.bier||0)+S.brew.n;hooks.log('sys',`${S.brew.n} Krüge Goldhainer Hell sind fertig.`);S.brew=null;sfx.take();hooks.refresh()}
  if((pfail-=dt)<0){pfail=4;if(S.upg.lieferant){if((S.stock.bier||0)<10)brewStart(true);const w=unlocked().filter(m=>have(m.id)+(m.id==='bier'?(S.stock.bier||0):0)+inbound(m.id)<cap()*.3).sort((a,b)=>have(a.id)-have(b.id))[0],hs=w?S.heroes.filter(h=>{const u=unitOf(h);return u&&canSend(h)&&['quest','sit','hang'].includes(u.state)}).sort((a,b)=>a.lvl-b.lvl):[];
   for(const x of hs){const q={good:w.id,amt:clamp(Math.ceil((cap()-have(w.id))/2),4,24),pot:{},reward:0};q.reward=D.odds(x,q).demand;if(D.odds(x,q).dead<.03&&q.reward<S.gold*.5){hooks.log('sys',`Der Quartiermeister schickt ${x.name} los: ${w.g}.`);sendQuest(x,q);break}}}}
@@ -231,17 +261,18 @@ export function tick(dt){
   if(u.dead)continue;u.update(dt);if(u.dead)continue;
   if(u.state==='bar'){if(!u.path.length||u.slot>3)u.pat-=dt;if(u.pat<=0){leaveBar(u);if(u.hero){hooks.log('say','Dann eben ohne Bier.',u.name);if(!joinQ(u)&&!sit(u,5)){u.state='hang';u.wait=5}}else{hooks.log('bad',`${u.name} geht verärgert.`);hooks.float(u,'Zu langsam!','bad');S.rep=Math.max(0,S.rep-3);leave(u)}}}
   else if(u.state==='quest'&&u.pat!==undefined&&!isGuild(u.hero)){u.pat-=dt;if(u.pat<=0){leaveQ(u);hooks.log('say','Dann suche ich mir einen anderen Auftraggeber.',u.name);u.kind='guest';u.hero=null;leave(u)}}
-  else if((u.state==='sit'||u.state==='hang')&&!u.path.length&&(u.wait-=dt)<=0){if(!u.hero)leave(u);else if(u.hero.hurt){if(!goBed(u))u.wait=2}else if(u.state==='sit'&&qq.length>=4)u.wait=3;else{stand(u);if(!joinQ(u))idleHero(u)}}}
+  else if(u.state==='stand')standAI(u,dt);
+  else if((u.state==='sit'||u.state==='hang')&&!u.path.length&&(u.wait-=dt)<=0){if(!u.hero||u.kunde)leave(u);else if(u.hero.hurt){if(!goBed(u))u.wait=2}else if(u.state==='sit'&&qq.length>=4)u.wait=3;else{stand(u);if(!joinQ(u))idleHero(u)}}}
  for(const h of helpers)helperAI(h,dt);
  player.keys=false}
 export const inQueue=()=>qq.map(u=>u.hero);
 export function boot(low){W=makeWorld(low);scene=W.scene;player=new Unit('player',Ch.keeperChar(),0,-5.4,{sp:4.7,ry:0,want:0,name:'Du'});reset(fresh())}
 export function reset(s){
- for(const u of[...units])if(u!==player)u.remove();helpers=[];bard=null;slots=Array(8).fill(null);qq=[];seats=[];beds=[];for(let i=0;i<5;i++)for(let k=0;k<2;k++)W.cover(i,k,false);player.stop();player.x=0;player.z=-5.4;player.tray=[];player.showTray();
+ for(const u of[...units])if(u!==player)u.remove();helpers=[];bard=null;slots=Array(8).fill(null);qq=[];sq=[null,null,null];seats=[];beds=[];for(let i=0;i<5;i++)for(let k=0;k<2;k++)W.cover(i,k,false);player.stop();player.x=0;player.z=-5.4;player.tray=[];player.showTray();
  const f=fresh();S={...f,...s,upg:{...f.upg,...s.upg},st:{...f.st,...s.st},stock:{...f.stock,...s.stock},pots:{...f.pots,...s.pots},mats:{...f.mats,...s.mats},gems:{...f.gems,...s.gems}};tGuest=24/pace;tHero=S.heroes.length?40:30;
- if(!s.gv&&s.v){S.goal=0;S.gb=0;for(let g=goalNow();g&&g.v>=g.n;g=goalNow())S.goal++}
+ if(s.v&&(s.gv||0)<3){S.gv=3;S.goal=0;S.gb=0;for(let g=goalNow();g&&g.v>=g.n;g=goalNow())S.goal++}
  if(S.upg.held){S.gold+=[0,150,1350,7350][S.upg.held]||0;S.upg.held=0}
- for(const h of S.heroes)h.look.f??=!!h.look.long;applyUpg();showStations();W.graves(S.graves.slice(-18));
+ for(const h of S.heroes){h.look.f??=!!h.look.long;h.purse??=h.lvl*12}applyUpg();showStations();W.graves(S.graves.slice(-18));W.wares(S.aus);
  // Zeit läuft auch weiter, während das Spiel zu ist
  const away=S.at?clamp((Date.now()-S.at)/1000,0,1e6):0;for(const q of S.quests){q.go=true;q.rem=Math.max(1+Math.random()*4,q.rem-away)}
  for(const h of S.heroes){h.hurt=Math.max(0,(h.hurt||0)-away);if(S.quests.some(q=>q.hero===h.id))continue;const u=heroUnit(h,rnd(-1,1),rnd(9,12));idleHero(u)}

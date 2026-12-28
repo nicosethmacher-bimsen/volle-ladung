@@ -111,6 +111,7 @@ export function gearName(slot,kind,t){
  const fam={schwert:'erz',platte:'erz',bogen:'leder',leder:'leder',stab:'stoff',stoff:'stoff'}[kind];
  const a=PRE[fam][t],b=slot==='waffe'?NM[kind]:NM[kind][slot];return a+b.toLowerCase();
 }
+export const gearPrice=i=>Math.round(14*(i.t+1)**1.9*QUAL[i.q].m*(i.gem?4:1)*(i.slot==='brust'||i.slot==='waffe'?1.25:1));
 export const reqLvl=t=>Math.max(1,t*10-2);
 
 export const GOALS=[
@@ -119,6 +120,7 @@ export const GOALS=[
  {t:'Baue dein Wirtshaus auf Stufe 2 aus',k:'lvl',n:2,g:30,m:'desk',h:'Du brauchst genug Ruf, Gold und Bauholz. Holz bringt dir ein Held. Den Ausbau startest du mit Taste 7.'},
  {t:'Schmiede ein Ausrüstungsteil',k:'crafted',n:1,g:40,m:'forge',h:'Der Amboss steht im Hof hinter der Seitentür. Du brauchst Erz, Leder oder Stoff.'},
  {t:'Rüste einen Helden aus',k:'equipped',n:1,g:30,h:'Öffne „Helden“ und lege ihm das Teil an.'},
+ {t:'Verkaufe Ausrüstung an einen Helden',k:'sold',n:1,g:60,m:'stand',h:'Kunden kommen an den Ausrüstungsstand neben dem Amboss. Sie wünschen sich nur, was du auch schmieden kannst.'},
  {t:'Braue einen Trank',k:'brewed',n:1,g:50,m:'alch',h:'Kräuter bekommst du über eine Kräuterquest.'},
  {t:'Baue dein Wirtshaus auf Stufe 5 aus',k:'lvl',n:5,g:150,h:'Gäste und Quests bringen dir Ruf.'},
  {t:'Baue dein Wirtshaus auf Stufe 10 aus',k:'lvl',n:10,g:500,h:'Dann wird aus der Schänke ein Gasthof.'},
