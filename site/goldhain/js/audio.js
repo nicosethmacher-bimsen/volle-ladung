@@ -1,10 +1,11 @@
 // Klänge direkt im Browser erzeugt
-let ac,out,mg,on=true,next=0,step=0;
+let ac,out,mg,sg,vM=.6,vS=.8,on=true,next=0,step=0;
 export const soundOn=()=>on;
-export function initAudio(v){on=v;if(ac){ac.resume();return}try{ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=on?.5:0;out.connect(ac.destination);mg=ac.createGain();mg.gain.value=.3;mg.connect(out)}catch{}}
+export function initAudio(v){on=v;if(ac){ac.resume();return}try{ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=on?.5:0;out.connect(ac.destination);mg=ac.createGain();mg.connect(out);sg=ac.createGain();sg.connect(out);vol(vM,vS)}catch{}}
+export function vol(m,s){vM=m;vS=s;if(mg){mg.gain.value=m*.5;sg.gain.value=s*1.25}}
 export function toggle(){on=!on;if(out)out.gain.value=on?.5:0;return on}
-const tone=(f,d,o={})=>{if(!ac||!on)return;const t=ac.currentTime+(o.at||0),a=ac.createOscillator(),g=ac.createGain();a.type=o.w||'triangle';a.frequency.setValueAtTime(f,t);if(o.to)a.frequency.exponentialRampToValueAtTime(o.to,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.v||.2,t+(o.a||.005));g.gain.exponentialRampToValueAtTime(.0008,t+d);a.connect(g).connect(o.m?mg:out);a.start(t);a.stop(t+d+.05)};
-const noise=(d,f,v=.2,q=1,to)=>{if(!ac||!on)return;const n=ac.sampleRate*d|0,b=ac.createBuffer(1,n,ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n);const s=ac.createBufferSource(),l=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;l.type='bandpass';l.frequency.value=f;if(to)l.frequency.linearRampToValueAtTime(to,ac.currentTime+d);l.Q.value=q;g.gain.value=v;s.connect(l).connect(g).connect(out);s.start()};
+const tone=(f,d,o={})=>{if(!ac||!on)return;const t=ac.currentTime+(o.at||0),a=ac.createOscillator(),g=ac.createGain();a.type=o.w||'triangle';a.frequency.setValueAtTime(f,t);if(o.to)a.frequency.exponentialRampToValueAtTime(o.to,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.v||.2,t+(o.a||.005));g.gain.exponentialRampToValueAtTime(.0008,t+d);a.connect(g).connect(o.m?mg:sg);a.start(t);a.stop(t+d+.05)};
+const noise=(d,f,v=.2,q=1,to)=>{if(!ac||!on)return;const n=ac.sampleRate*d|0,b=ac.createBuffer(1,n,ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n);const s=ac.createBufferSource(),l=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;l.type='bandpass';l.frequency.value=f;if(to)l.frequency.linearRampToValueAtTime(to,ac.currentTime+d);l.Q.value=q;g.gain.value=v;s.connect(l).connect(g).connect(sg);s.start()};
 export const sfx={
  coin(){for(const[i,f]of[1320,1760,2093].entries())tone(f,.22,{at:i*.055,v:.1,w:'sine'})},
  take(){noise(.25,900,.25,2,1900)},click(){tone(520,.06,{v:.08})},no(){tone(170,.2,{w:'square',v:.05,to:120})},

@@ -140,7 +140,7 @@ export function makeWorld(low){
  // Fallende Blätter
  const LN=low?60:130,leaf=new THREE.InstancedMesh(new THREE.PlaneGeometry(.17,.12),new THREE.MeshBasicMaterial({color:'#ffbe3d',side:THREE.DoubleSide}),LN),ld=[...Array(LN)].map(()=>[rnd(-26,34),rnd(0,11),rnd(-16,34),rnd(6)]),lo=new THREE.Object3D();leaf.frustumCulled=false;scene.add(leaf);
  const graves=new THREE.Group();scene.add(graves);
- return {scene,st,tables,walls,interior,
+ return {scene,sun,st,tables,walls,interior,
   portal(d){pulse=1;if(d)dark=1},
   graves(list){graves.traverse(o=>o.geometry?.dispose());graves.clear();const g=new Geo();list.forEach((d,i)=>{const[x,z]=gravePos(i);g.add(box(.72,.95,.2,.09),['#a39ba6','#918a96','#b5adb8'][i%3],[x,.42,z],[-.06,0,(i%5-2)*.03]);g.add(box(1,.18,.4,.05),'#79737f',[x,.06,z]);g.add(box(.7,.14,1.2,.06),'#7a5a34',[x,.03,z+.8]);g.add(box(.08,.4,.04,.01),'#6d6672',[x,.5,z+.11]);g.add(box(.26,.08,.04,.01),'#6d6672',[x,.58,z+.11]);g.add(ico(.09,0),pick(['#ffcf52','#f2efe0','#e2607a']),[x+.2,.18,z+.4])});if(list.length)graves.add(g.mesh())},
   update(t,dt,cam,brewing){

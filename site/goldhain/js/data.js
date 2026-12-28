@@ -46,15 +46,15 @@ export const RACES={
 export const heroName=r=>pick(RACES[r].a)+pick(RACES[r].b);
 
 export const UPG={
- tisch:{n:'Weitere Tische',d:'Mehr Sitzplätze, mehr Gäste gleichzeitig',cost:[80,320,900],val:l=>3+l+' Tische'},
- tablett:{n:'Größeres Tablett',d:'Trag mehr Speisen auf einmal',cost:[60,260],val:l=>4+2*l+' Plätze'},
- hilfe:{n:'Schankhilfe einstellen',d:'Bedient selbstständig die Gäste am Tresen',cost:[160,1100,4500],val:l=>l+(l===1?' Hilfe':' Hilfen')},
- held:{n:'Heldenkammern',d:'Mehr Helden gleichzeitig in deinem Dienst',cost:[110,700,3200],val:l=>[4,6,8,12][l]+' Helden'},
- schmiede:{n:'Bessere Esse',d:'Schaltet Ausrüstung der nächsten Stufe frei',cost:[150,700,2500,8000,22000],val:l=>'bis Stufe '+(l+1)},
- kessel:{n:'Größerer Braukessel',d:'Mehr Bier pro Sud',cost:[90,600],val:l=>12*2**l+' Krüge'},
- alchemie:{n:'Alchemistenwissen',d:'Weniger Kräuter pro Trank',cost:[400,2500],val:l=>4-l+' Kräuter'},
- barde:{n:'Barde engagieren',d:'Gäste warten länger und geben mehr Trinkgeld',cost:[600],val:l=>l?'spielt':'niemand spielt'},
- lieferant:{n:'Fester Lieferant',d:'Füllt leere Vorräte von selbst auf und braut nach',cost:[900],val:l=>l?'liefert':'kein Vertrag'}};
+ tisch:{lv:[2, 5, 9],n:'Weitere Tische',d:'Mehr Sitzplätze, mehr Gäste gleichzeitig',cost:[80,320,900],val:l=>3+l+' Tische'},
+ tablett:{lv:[2, 6],n:'Größeres Tablett',d:'Trag mehr Speisen auf einmal',cost:[60,260],val:l=>4+2*l+' Plätze'},
+ hilfe:{lv:[4, 8, 12],n:'Schankhilfe einstellen',d:'Bedient selbstständig die Gäste am Tresen',cost:[160,1100,4500],val:l=>l+(l===1?' Hilfe':' Hilfen')},
+ held:{lv:[3, 6, 10],n:'Heldenkammern',d:'Mehr Helden gleichzeitig in deinem Dienst',cost:[110,700,3200],val:l=>[4,6,8,12][l]+' Helden'},
+ schmiede:{lv:[3, 5, 8, 11, 14],n:'Bessere Esse',d:'Schaltet Ausrüstung der nächsten Stufe frei',cost:[150,700,2500,8000,22000],val:l=>'bis Stufe '+(l+1)},
+ kessel:{lv:[3, 7],n:'Größerer Braukessel',d:'Mehr Bier pro Sud',cost:[90,600],val:l=>12*2**l+' Krüge'},
+ alchemie:{lv:[5, 9],n:'Alchemistenwissen',d:'Weniger Kräuter pro Trank',cost:[400,2500],val:l=>4-l+' Kräuter'},
+ barde:{lv:[6],n:'Barde engagieren',d:'Gäste warten länger und geben mehr Trinkgeld',cost:[600],val:l=>l?'spielt':'niemand spielt'},
+ lieferant:{lv:[7],n:'Fester Lieferant',d:'Füllt leere Vorräte von selbst auf und braut nach',cost:[900],val:l=>l?'liefert':'kein Vertrag'}};
 
 export const repNeed=l=>Math.round(55*1.4**(l-1));
 export const priceMult=l=>1+.07*(l-1);
@@ -76,7 +76,7 @@ function risk(h,ql,mot,pot){
  const die=clamp(.35-d*.04,.08,.9)*(pot.heil?.4:1);
  return {eff,ok,dead:(1-ok)*die,hurt:(1-ok)*(1-die)};
 }
-export const questTime=(q)=>Math.round((22+questLvl(q.t,q.amt)*1.2)*(q.pot?.eile?.5:1));
+export const questTime=(q)=>Math.round((45+questLvl(q.t,q.amt)*1.6)*(q.pot?.eile?.5:1));
 export function recipe(slot,kind,t){
  const o={schwert:{erz:6,leder:2},bogen:{leder:5,erz:3},stab:{stoff:5,erz:3}}[kind];
  if(o)return o;

@@ -29,6 +29,7 @@ kiste:'<path d="M3 11h18v9H3z" fill="#a56b3a"/><path d="M3 11c0-8 18-8 18 0z" fi
 buch:'<path d="M4 4h12l4 3v13H7c-2 0-3-1-3-3z" fill="#8e2a26"/><path d="M7 17h13v3H7a1.500 1.500 0 0 1 0-3z" fill="#f3e0ae"/><path d="M9 8h6v5H9z" fill="#ffd769"/>',
 fass:'<path d="M6 3h12c3 6 3 12 0 18H6C3 15 3 9 6 3z" fill="#a8703c"/><path d="M4 8h16M4 16h16" stroke="#6f665b" stroke-width="2"/><circle cx="12" cy="12" r="1.800" fill="#e9b84a"/>',
 tod:'<path d="M5 21V10c0-9 14-9 14 0v11z" fill="#a39ba6"/><path d="M12 8v8M9 11h6" stroke="#4d4652" stroke-width="2"/><path d="M3 21h18" stroke="#7a9a3b" stroke-width="2.500"/>',
+zahnrad:'<path d="M12 2.500v19M2.500 12h19M5.300 5.300l13.400 13.400M18.700 5.300L5.300 18.700" stroke="currentColor" stroke-width="3.400"/><circle cx="12" cy="12" r="6.500" fill="currentColor"/><circle cx="12" cy="12" r="2.800" fill="#2b1a10"/>',
 an:'<path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/><path d="M16 8c2 2 2 6 0 8M18.500 5.500c4 4 4 9 0 13" stroke="currentColor" stroke-width="2" fill="none"/>',
 aus:'<path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2"/>'};
 export const ic=(n,s=24,t)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"${t?` style="--t:${t}"`:''} stroke-linejoin="round" stroke-linecap="round">${P[n]||''}</svg>`;
