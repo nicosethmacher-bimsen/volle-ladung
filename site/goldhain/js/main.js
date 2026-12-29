@@ -5,6 +5,7 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import * as G from './game.js';
 import * as UI from './ui.js';
+import {SONGS,setSong,nextSong,songName} from './music.js';
 import {initAudio,music,vol} from './audio.js';
 import {clamp} from './data.js';
 import {PORTAL} from './world.js';
@@ -71,11 +72,13 @@ function tap(x,y){const X=x/innerWidth*2-1,Y=1-y/innerHeight*2,b=pickAt(X,Y,3.6)
  j.addEventListener('pointerdown',e=>{joy=e.pointerId;j.setPointerCapture(joy);mv(e)});j.addEventListener('pointermove',e=>{if(e.pointerId===joy)mv(e)});for(const n of['pointerup','pointercancel'])j.addEventListener(n,()=>{joy=null;jx=jz=0;k.style.transform=''})}
 
 // ---- Takt ----
-const DEF={maus:100,inv:false,mus:60,sfx:80,fov:62,gfx:low?1:2,bob:!calm,tempo:1};O={...DEF};try{O={...DEF,...JSON.parse(localStorage.getItem(KEY+'-opt')||'{}')}}catch{}
-let gfxAt=-1;function applyOpt(){for(const k in DEF){const e=$('#s-'+k);if(e.type==='checkbox')e.checked=!!O[k];else e.value=String(O[k]);const o=$('#o-s-'+k);if(o)o.textContent=O[k]+(k==='fov'?'°':' %')}
- vol(O.mus/100,O.sfx/100);G.setPace(+O.tempo);if(gfxAt!==+O.gfx){gfxAt=+O.gfx;pr=[.7,1,Math.min(devicePixelRatio||1,low?1.5:2)][gfxAt];R.setPixelRatio(pr);G.W.sun.castShadow=gfxAt>0;setFx(gfxAt===2)}size()}
+$('#s-lied').innerHTML='<option value="-1">Alle im Wechsel</option>'+SONGS.map((s,i)=>`<option value="${i}">${s.n}</option>`).join('');
+const DEF={lied:-1,maus:100,inv:false,mus:60,sfx:80,fov:62,gfx:low?1:2,bob:!calm,tempo:1};O={...DEF};try{O={...DEF,...JSON.parse(localStorage.getItem(KEY+'-opt')||'{}')}}catch{}
+let gfxAt=-1,liedAt=-2;function applyOpt(){for(const k in DEF){const e=$('#s-'+k);if(e.type==='checkbox')e.checked=!!O[k];else e.value=String(O[k]);const o=$('#o-s-'+k);if(o)o.textContent=O[k]+(k==='fov'?'°':' %')}
+ vol(O.mus/100,O.sfx/100);if(liedAt!==+O.lied){liedAt=+O.lied;setSong(liedAt)}G.setPace(+O.tempo);if(gfxAt!==+O.gfx){gfxAt=+O.gfx;pr=[.7,1,Math.min(devicePixelRatio||1,low?1.5:2)][gfxAt];R.setPixelRatio(pr);G.W.sun.castShadow=gfxAt>0;setFx(gfxAt===2)}size()}
 function setFx(v){fx=v;G.W.fx(v);if(v&&!comp){comp=new EffectComposer(R,new THREE.WebGLRenderTarget(innerWidth,innerHeight,{type:THREE.HalfFloatType,samples:4}));comp.addPass(new RenderPass(G.scene,cam));const h=new RenderPass(vm,vc);h.clear=false;h.clearDepth=true;h.isVm=1;comp.addPass(h);bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth/2,innerHeight/2),.42,.55,1);comp.addPass(bloom);comp.addPass(new OutputPass())}}
 for(const k in DEF)$('#s-'+k).addEventListener('input',e=>{const t=e.target;O[k]=t.type==='checkbox'?t.checked:+t.value;applyOpt();try{localStorage.setItem(KEY+'-opt',JSON.stringify(O))}catch{}});
+$('#lied').onclick=()=>{O.lied=-1;applyOpt();nextSong();$('#lied').textContent='Läuft: '+songName();try{localStorage.setItem(KEY+'-opt',JSON.stringify(O))}catch{}};
 $('#std').onclick=()=>{O={...DEF};applyOpt();try{localStorage.setItem(KEY+'-opt',JSON.stringify(O))}catch{}};
 if(!document.fullscreenEnabled)$('#voll').hidden=true;$('#voll').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())?.catch?.(()=>{$('#voll').hidden=true})};
 let nw=0;$('#neu').onclick=e=>{if(!nw){nw=1;e.target.textContent='Wirklich alles löschen?';setTimeout(()=>{nw=0;e.target.textContent='Neues Spiel'},4000);return}nw=0;e.target.textContent='Neues Spiel';UI.U.onReset();lock()};
@@ -102,7 +105,7 @@ let uiT=0;const MK={desk:['Questpult',8.5,1.9,-5],portal:['Portal',PORTAL.x,3,PO
 export function overlay(dt){if(!play)return;aimed=UI.U.open?null:pickAt(0,0,3.6);UI.prompt(aimed);UI.labels(proj,cam.position);
  if(UI.U.way&&G.atSpot(UI.U.way))UI.U.way=null;const m=MK[UI.U.way||G.goalNow()?.m],e=$('#mark');if(m&&Math.hypot(m[1]-cam.position.x,m[3]-cam.position.z)>4){v.set(m[1],m[2],m[3]).applyMatrix4(cam.matrixWorldInverse);const back=v.z>0,q=proj(m[1],m[2],m[3]),W=innerWidth,H=innerHeight;let x=q?q.x:(v.set(m[1],m[2],m[3]).applyMatrix4(cam.matrixWorldInverse).x>0?W:0),y=q&&!back?q.y:H*.42;x=clamp(x,70,W-70);y=clamp(y,small()?170:130,H*.62);e.hidden=false;e.textContent=`${m[0]} ${Math.round(Math.hypot(m[1]-cam.position.x,m[3]-cam.position.z))} m`;e.style.transform=`translate(${x|0}px,${y|0}px) translate(-50%,-50%)`}else e.hidden=true;
  $('#hint').hidden=!(noLock&&!touch);
- if((uiT-=dt)<0){uiT=.2;UI.tracker();music()}}
+ if((uiT-=dt)<0){uiT=.2;UI.tracker()}}
 const small=()=>innerWidth<760;
 R.autoClear=false;export const draw=()=>{if(fx&&comp){comp.passes[1].enabled=play;comp.render();return}R.clear();R.render(G.scene,cam);if(play){R.clearDepth();R.render(vm,vc)}};
 let last=0,slow=0,fr=0;
@@ -117,7 +120,7 @@ const ok=s=>s&&typeof s==='object'&&s.v===1&&Array.isArray(s.heroes);
 let busy=false,lastCloud=0;
 async function save(now){if(!play)return;const s=G.pack();try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}
  if(ref&&cloudOk&&!busy&&(now||Date.now()-lastCloud>25000)){busy=true;lastCloud=Date.now();try{await ref.set({save:JSON.stringify(s),at:s.at})}catch(e){console.warn(e)}busy=false}}
-setInterval(save,5000);UI.U.onReset=()=>{G.reset(G.fresh());UI.hud();save(true)};
+setInterval(save,5000);setInterval(()=>{if(play&&!document.hidden)music()},150);UI.U.onReset=()=>{G.reset(G.fresh());UI.hud();save(true)};
 let found=null;try{const s=JSON.parse(localStorage.getItem(KEY));if(ok(s))found=s}catch{}
 const btn=()=>{$('#start').textContent=found?'Weiterspielen':'Taverne öffnen';$('#sub').textContent=found?`Tavernenstufe ${found.lvl}, ${found.heroes.length} Helden, ${Math.floor(found.gold)} Gold`:'Bewirte Gäste, heuere Helden an und schick sie durchs Portal.'};btn();
 async function cloud(){try{const c=self.claude;if(!c?.use)return;const[db,user]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;const r=db.doc(`data/users/${id}/goldhain`);const s=await r.get();if(s.metadata?.fromCache&&!s.exists)return;ref=r;cloudOk=true;if(s.exists){const x=JSON.parse(s.data().save);if(ok(x)&&(!found||x.at>found.at)&&!play){found=x;btn()}}}catch(e){console.warn(e)}}

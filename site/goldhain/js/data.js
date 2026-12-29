@@ -25,6 +25,10 @@ export const ZONES=['Goldhainer Forst','Rabenmoor','Eisenkluft','Nebelmarsch','A
 export const TCOL=['#d08a55','#a9b2ba','#dfe8f2','#7fd0c4','#e2763c','#b78cff'];
 export const MATS={
  holz:{n:'Bauholz',t:['Fichtenholz','Eichenholz','Eisenbuche','Silberbirke','Glutzeder','Sternenholz']},
+ stein:{n:'Stein',t:['Feldstein','Sandstein','Granit','Marmor','Basalt','Sternenfels']},
+ eisen:{n:'Beschläge',t:['Kupfernägel','Eisennägel','Stahlklammern','Silberhaken','Glutnieten','Sternenbolzen']},
+ ziegel:{n:'Ziegel',t:['Lehmziegel','Backstein','Klinker','Glasurziegel','Feuerziegel','Drachenziegel']},
+ glas:{n:'Glas',t:['Flaschenglas','Fensterglas','Buntglas','Mondglas','Feuerglas','Sternenglas']},
  erz:{n:'Erz',t:['Kupfererz','Eisenerz','Silbererz','Mondsilber','Gluterz','Sternenstahl']},
  leder:{n:'Leder',t:['Wolfsleder','Eberleder','Bärenleder','Greifenleder','Echsenleder','Drachenleder']},
  stoff:{n:'Stoff',t:['Leinen','Wolle','Seide','Samt','Nebelseide','Sternenzwirn']},
@@ -45,8 +49,9 @@ export const SLOTS={waffe:'Waffe',kopf:'Kopf',brust:'Brust',fuss:'Füße',hals:'
 export const FSLOTS=['waffe','kopf','brust','fuss'];
 export const GEMS={rubin:{n:'Rubin',c:'#ff4d4d',e:'doppelte Kampfkraft'},smaragd:{n:'Smaragd',c:'#46d86e',e:'mehr Beute'},saphir:{n:'Saphir',c:'#4d8dff',e:'kürzere Reise'},diamant:{n:'Diamant',c:'#e6fbff',e:'weniger Todesrisiko'}};
 export const gemVal=(h,g)=>['hals','ring'].reduce((s,k)=>{const i=h.gear[k];return s+(i&&i.gem===g?(.06+i.t*.015)*QUAL[i.q].m*(k==='hals'?1.4:1):0)},0);
-// Ab wann ein Material als Quest auftaucht: erst nur, was das Haus braucht
-export const MATAB={holz:'',erz:'ab Wirtshaus Stufe 5, weil dein Haus es braucht',stoff:'mit der Schmiede',leder:'mit der Schmiede',kraut:'mit der Alchemiestube'};
+// Baustoffe gehen nur ins Haus, alles andere nur in die Werkstätten. Zahl = ab welcher Wirtshausstufe
+export const BAU={holz:1,stein:3,eisen:6,ziegel:12,glas:18};
+export const MATAB={stein:'ab Wirtshaus Stufe 3',eisen:'ab Stufe 6',ziegel:'ab Stufe 12',glas:'ab Stufe 18',erz:'mit der Schmiede',stoff:'mit der Schmiede',leder:'mit der Schmiede',kraut:'mit der Alchemiestube'};
 export const RANKS=[[1,'Bretterschänke'],[5,'Dorfschänke'],[10,'Gasthof'],[20,'Großes Wirtshaus'],[30,'Brauhaus'],[45,'Königliches Brauhaus'],[60,'Legende von Goldhain']];
 export const rank=l=>RANKS.filter(r=>l>=r[0]).pop()[1];
 export const KINDS={schwert:'Schwert',bogen:'Bogen',stab:'Stab',platte:'Platte',leder:'Leder',stoff:'Stoff',schmuck:'Schmuck'};
@@ -59,21 +64,21 @@ export const RACES={
 export const heroName=r=>pick(RACES[r].a)+pick(RACES[r].b);
 
 export const UPG={
- keller:{lv:[3,11,24],n:'Vorratskeller',d:'Mehr Platz für jede Ware',cost:[120,1100,7000],val:l=>[40,80,160,300][l]+' Portionen je Ware'},
- betten:{lv:[4,12,22],n:'Weitere Betten',d:'Verletzte Helden schlafen sich hier gesund. Ohne Bett dauert es dreimal so lang',cost:[160,1300,5000],val:l=>3+3*l+' Betten'},
- tisch:{lv:[3,8,15],n:'Weitere Tische',d:'Mehr Sitzplätze, mehr Gäste gleichzeitig',cost:[90,700,2600],val:l=>3+l+' Tische'},
+ keller:{lv:[3,11,24],n:'Vorratskeller',d:'Mehr Platz für jede Ware',cost:[120,1100,7000],m:[{t:0,mats:{stein:6}},{t:1,mats:{stein:12,eisen:6}},{t:2,mats:{stein:18,ziegel:12}}],val:l=>[40,80,160,300][l]+' Portionen je Ware'},
+ betten:{lv:[4,12,22],n:'Weitere Betten',d:'Helden schlafen sich hier nach jeder Quest aus. Ohne Bett dauert die Erholung viel länger',cost:[160,1300,5000],m:[{t:0,mats:{holz:8}},{t:1,mats:{holz:14,eisen:5}},{t:2,mats:{holz:20,eisen:8}}],val:l=>3+3*l+' Betten'},
+ tisch:{lv:[3,8,15],n:'Weitere Tische',d:'Mehr Sitzplätze, mehr Gäste gleichzeitig',cost:[90,700,2600],m:[{t:0,mats:{holz:6}},{t:0,mats:{holz:12,eisen:4}},{t:1,mats:{holz:16,eisen:6}}],val:l=>3+l+' Tische'},
  tablett:{lv:[2,9],n:'Größeres Tablett',d:'Trag mehr Speisen auf einmal',cost:[60,800],val:l=>4+2*l+' Plätze'},
- kessel:{lv:[5,13],n:'Größerer Braukessel',d:'Mehr Bier pro Sud',cost:[180,1500],val:l=>12*2**l+' Krüge'},
+ kessel:{lv:[5,13],n:'Größerer Braukessel',d:'Mehr Bier pro Sud',cost:[180,1500],m:[{t:0,mats:{stein:6}},{t:1,mats:{eisen:10,ziegel:8}}],val:l=>12*2**l+' Krüge'},
  hilfe:{lv:[6,16,27],n:'Schankhilfe einstellen',d:'Bedient selbstständig die Gäste am Tresen',cost:[350,3000,9000],val:l=>l+(l===1?' Hilfe':' Hilfen')},
- schmiede:{lv:[14,19,25,32,39],n:'Bessere Esse',d:'Schaltet Ausrüstung der nächsten Stufe frei',cost:[300,1400,4000,10000,22000],val:l=>'bis Stufe '+(l+1)},
- alchemie:{lv:[24,35],n:'Alchemistenwissen',d:'Weniger Kräuter pro Trank',cost:[600,3500],val:l=>4-l+' Kräuter'},
+ schmiede:{lv:[14,19,25,32,39],n:'Bessere Esse',d:'Schaltet Ausrüstung der nächsten Stufe frei',cost:[300,1400,4000,10000,22000],m:[{t:1,mats:{ziegel:8}},{t:2,mats:{ziegel:12,eisen:6}},{t:2,mats:{ziegel:18,eisen:10}},{t:3,mats:{ziegel:20,eisen:12}},{t:4,mats:{ziegel:24,eisen:15}}],val:l=>'bis Stufe '+(l+1)},
+ alchemie:{lv:[24,35],n:'Alchemistenwissen',d:'Weniger Kräuter pro Trank',cost:[600,3500],m:[{t:2,mats:{glas:10}},{t:3,mats:{glas:18}}],val:l=>4-l+' Kräuter'},
  barde:{lv:[12],n:'Barde engagieren',d:'Gäste warten länger und geben mehr Trinkgeld',cost:[1200],val:l=>l?'spielt':'niemand spielt'},
  lieferant:{lv:[17],n:'Quartiermeister',d:'Schickt freie Helden von selbst los, wenn Waren knapp werden, und braut nach',cost:[3500],val:l=>l?'im Dienst':'niemand im Dienst'},
  // Hauserweiterungen: eigener Raum in der Werkstatt, kosten Gold und Baumaterial
- werkS:{bau:'schmiede',lv:[10],n:'Schmiede',d:'Eigener Raum mit Esse und Amboss: Waffen und Rüstung',cost:[700],m:[{t:0,mats:{holz:20,erz:15}}],val:l=>l?'gebaut':'noch vernagelt'},
- werkA:{bau:'alchemie',lv:[20],n:'Alchemiestube',d:'Trankkessel und Kräuterkammer: Tränke brauen',cost:[2800],m:[{t:1,mats:{holz:25,stoff:15}}],val:l=>l?'gebaut':'noch vernagelt'},
- juwelier:{bau:'juwelier',lv:[30],n:'Juwelierwerkstatt',d:'Ringe und Halsketten aus seltenen Edelsteinen',cost:[7000],m:[{t:2,mats:{holz:30,erz:25}}],val:l=>l?'gebaut':'noch vernagelt'},
- werkV:{bau:'verz',lv:[40],n:'Verzauberkammer',d:'Ausrüstung mit magischen Kräften versehen',cost:[14000],m:[{t:3,mats:{holz:35,stoff:30}}],val:l=>l?'gebaut':'noch vernagelt'}};
+ werkS:{bau:'schmiede',lv:[10],n:'Schmiede',d:'Eigener Raum mit Esse und Amboss: Waffen und Rüstung',cost:[700],m:[{t:0,mats:{holz:18,stein:15,eisen:8}}],val:l=>l?'gebaut':'noch vernagelt'},
+ werkA:{bau:'alchemie',lv:[20],n:'Alchemiestube',d:'Trankkessel und Kräuterkammer: Tränke brauen',cost:[2800],m:[{t:1,mats:{holz:18,ziegel:15,glas:12}}],val:l=>l?'gebaut':'noch vernagelt'},
+ juwelier:{bau:'juwelier',lv:[30],n:'Juwelierwerkstatt',d:'Ringe und Halsketten aus seltenen Edelsteinen',cost:[7000],m:[{t:2,mats:{holz:20,stein:20,eisen:15,glas:10}}],val:l=>l?'gebaut':'noch vernagelt'},
+ werkV:{bau:'verz',lv:[40],n:'Verzauberkammer',d:'Ausrüstung mit magischen Kräften versehen',cost:[14000],m:[{t:3,mats:{holz:20,stein:20,ziegel:20,glas:18}}],val:l=>l?'gebaut':'noch vernagelt'}};
 export const CRAFTS={schmiede:{u:'werkS',lv:10,n:'Schmiede',ic:'amboss',spot:'forge'},alchemie:{u:'werkA',lv:20,n:'Tränke',ic:'kessel',spot:'alch'},juwelier:{u:'juwelier',lv:30,n:'Juwelier',ic:'ring',spot:'juw'},verz:{u:'werkV',lv:40,n:'Verzaubern',ic:'zauber',spot:'verz'}};
 // Haltbarkeit: hält so viele Quests, je nach Güte
 export const durMax=i=>i.gem?0:[20,26,34,45][i.q];
@@ -87,23 +92,27 @@ export const dustOf=i=>1+i.q+(i.t>>1);
 export const enchVal=(h,e)=>FSLOTS.reduce((a,s)=>a+(h.gear[s]?.e===e?.05+h.gear[s].t*.01:0),0);
 // 5 Helden zu Beginn, alle 15 Wirtshausstufen 5 weitere
 export const heroCap=l=>5+5*Math.floor(l/15);
-export const houseCost=l=>{const t=Math.min(5,Math.floor((l-1)/9)),c={holz:Math.round(5+l*.9)};if(l>=5)c.erz=Math.round(2+l*.5);if(l>=12)c.stoff=Math.round(l*.4);return{gold:Math.round(30*l**1.45/5)*5,t,mats:c}};
+export const houseCost=l=>{const t=Math.min(5,Math.floor((l-1)/9)),c={holz:Math.round(5+l*.7)};if(l>=3)c.stein=Math.round(3+l*.45);const x=['eisen','ziegel','glas'].filter(k=>l>=BAU[k]);if(x.length)c[x[l%x.length]]=Math.round(2+l*.4);return{gold:Math.round(30*l**1.45/5)*5,t,mats:c}};
 
 export const repNeed=l=>Math.round(65*l**1.18);
 export const priceMult=l=>1+.05*(l-1);
 export const xpNeed=l=>100+l*22;
 // Quest: mehr Material = höhere Queststufe
 export const questLvl=(t,amt)=>t*11+1+Math.round((amt-4)/20*9);
-export const qLvl=q=>q.good?menu(q.good).gl+Math.round((q.amt-4)/20*5):questLvl(q.t,q.amt);
-export const qZone=q=>q.good?menu(q.good).z:ZONES[q.t];
-export const qName=q=>q.good?menu(q.good).g:MATS[q.mat].t[q.t];
+// Abenteuer (q.xp): kein Material, dafür viel mehr Erfahrung
+export const ABT=[['Wölfe vertreiben','Räuberlager ausheben'],['Moorgeister bannen','Sumpftrolle jagen'],['Kobolde aus der Mine treiben','Steingolem bezwingen'],['Nebelgeister vertreiben','Hexenzirkel sprengen'],['Feuerelementare löschen','Aschenriesen stellen'],['Drachenbrut bekämpfen','Den Drachen herausfordern']];
+const abtT=q=>Math.min(5,Math.floor((q.lv-1)/11));
+export const questXp=(h,q,f=1)=>Math.round((80+qLvl(q)*17)*(.7+q.amt/24*.5)*clamp(1+(qLvl(q)-h.lvl)*.08,.1,1.6)*(q.xp?1.7:1)*f);
+export const qLvl=q=>q.xp?q.lv:q.good?menu(q.good).gl+Math.round((q.amt-4)/20*5):questLvl(q.t,q.amt);
+export const qZone=q=>q.xp?ZONES[abtT(q)]:q.good?menu(q.good).z:ZONES[q.t];
+export const qName=q=>q.xp?ABT[abtT(q)][(q.lv-1)%11>5?1:0]:q.good?menu(q.good).g:MATS[q.mat].t[q.t];
 export const portions=q=>q.amt*2;
 export const gearBonus=it=>it?(it.e==='schaerfe'?(it.t+1)*.3:0)+(it.t+1)*(it.gem?(it.gem==='rubin'?.36:.18):.42)*QUAL[it.q].m:0;
 export const heroPower=h=>h.lvl+Object.values(h.gear).reduce((s,i)=>s+gearBonus(i),0);
 export function odds(h,q){
  const ql=qLvl(q);
  const raw=risk(h,ql,0,q.pot||{},q.good);
- const demand=Math.max(4,Math.round((6+ql*2.2+ql*ql*.09)*(.65+q.amt/24*.6)*(1+raw.dead*1.5)*(q.good?.6:1)));
+ const demand=Math.max(4,Math.round((6+ql*2.2+ql*ql*.09)*(.65+q.amt/24*.6)*(1+raw.dead*1.5)*(q.good?.6:q.xp?.5:1)));
  const mot=clamp((q.reward/demand-1)/.5,0,1)*2;
  return {ql,demand,mot,...risk(h,ql,mot,q.pot||{},q.good)};
 }
@@ -134,15 +143,15 @@ export const reqLvl=t=>Math.max(1,t*10-2);
 
 export const GOALS=[
  {t:'Bewirte 3 Gäste am Tresen',k:'served',n:3,g:20,h:'Dreh dich zum Regal, nimm, was der Gast will, und gib es ihm über den Tresen.'},
- {t:'Lass einen Helden Vorräte holen',k:'goods',n:1,g:25,m:'desk',h:'Alles, was du verkaufst, bringen dir die Helden. Sie stehen am Questpult unter dem Wappen an.'},
+ {t:'Lass einen Helden Vorräte holen',k:'goods',n:1,g:25,m:'desk',h:'Alles, was du verkaufst, bringen dir die Helden. Sie stehen am Questpult unter dem Wappen an. Wer zurückkommt, braucht erst eine Mahlzeit und Schlaf.'},
  {t:'Baue dein Wirtshaus auf Stufe 2 aus',k:'lvl',n:2,g:30,h:'Du brauchst genug Ruf, Gold und Bauholz. Holz bringt dir ein Held. Den Ausbau startest du mit Taste 7.'},
- {t:'Baue dein Wirtshaus auf Stufe 5 aus',k:'lvl',n:5,g:120,h:'Gäste und Quests bringen dir Ruf. Sammle nebenbei schon Erz und Holz für die Schmiede.'},
+ {t:'Baue dein Wirtshaus auf Stufe 5 aus',k:'lvl',n:5,g:120,h:'Gäste und Quests bringen dir Ruf. Ab Stufe 3 braucht dein Haus auch Steine. Welche, siehst du unter Taste 7.'},
  {t:'Baue dein Wirtshaus auf Stufe 10 aus',k:'lvl',n:10,g:400,h:'Dann wird aus der Schänke ein Gasthof, und du kannst die Schmiede errichten.'},
  {t:'Errichte die Schmiede',k:'upg',u:'werkS',n:1,g:100,h:'Taste 7, ganz oben unter Hauserweiterungen.'},
  {t:'Schmiede ein Ausrüstungsteil',k:'crafted',n:1,g:80,m:'forge',h:'Stell dich an den Amboss. Du brauchst Erz, Leder oder Stoff.'},
  {t:'Erfülle einen Auftrag vom Brett',k:'sold',n:1,g:120,m:'brett',h:'Helden hängen ihre Wünsche ans Brett in der Werkstatt. Fehlt Material, schick jemanden danach. Fertige Ware holen sie nach dem Abenteuer am Tisch ab.'},
  {t:'Bringe einen Helden auf Stufe 20',k:'herolvl',n:20,g:600,h:'Gute Ausrüstung hält ihn am Leben. Sie nutzt sich ab, sorge für Nachschub.'},
- {t:'Baue dein Wirtshaus auf Stufe 20 aus',k:'lvl',n:20,g:2000,h:'Größere Häuser brauchen besseres Holz.'},
+ {t:'Baue dein Wirtshaus auf Stufe 20 aus',k:'lvl',n:20,g:2000,h:'Größere Häuser brauchen bessere Baustoffe, bald auch Ziegel und Glas.'},
  {t:'Errichte die Alchemiestube',k:'upg',u:'werkA',n:1,g:300,h:'Taste 7, ganz oben unter Hauserweiterungen.'},
  {t:'Braue einen Trank',k:'brewed',n:1,g:150,m:'alch',h:'Kräuter bekommst du über eine Kräuterquest.'},
  {t:'Baue dein Wirtshaus auf Stufe 30 aus',k:'lvl',n:30,g:5000,h:'Dann kannst du die Juwelierwerkstatt errichten.'},
