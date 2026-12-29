@@ -65,7 +65,7 @@ export const heroName=r=>pick(RACES[r].a)+pick(RACES[r].b);
 
 export const UPG={
  keller:{lv:[3,11,24],n:'Vorratskeller',d:'Mehr Platz für jede Ware',cost:[120,1100,7000],m:[{t:0,mats:{stein:6}},{t:1,mats:{stein:12,eisen:6}},{t:2,mats:{stein:18,ziegel:12}}],val:l=>[40,80,160,300][l]+' Portionen je Ware'},
- betten:{lv:[4,12,22],n:'Weitere Betten',d:'Helden schlafen sich hier nach jeder Quest aus. Ohne Bett dauert die Erholung viel länger',cost:[160,1300,5000],m:[{t:0,mats:{holz:8}},{t:1,mats:{holz:14,eisen:5}},{t:2,mats:{holz:20,eisen:8}}],val:l=>3+3*l+' Betten'},
+ betten:{lv:[4,12,22],n:'Weitere Betten',d:'Verletzte Helden schlafen sich hier gesund. Ohne Bett dauert es dreimal so lang',cost:[160,1300,5000],m:[{t:0,mats:{holz:8}},{t:1,mats:{holz:14,eisen:5}},{t:2,mats:{holz:20,eisen:8}}],val:l=>3+3*l+' Betten'},
  tisch:{lv:[3,8,15],n:'Weitere Tische',d:'Mehr Sitzplätze, mehr Gäste gleichzeitig',cost:[90,700,2600],m:[{t:0,mats:{holz:6}},{t:0,mats:{holz:12,eisen:4}},{t:1,mats:{holz:16,eisen:6}}],val:l=>3+l+' Tische'},
  tablett:{lv:[2,9],n:'Größeres Tablett',d:'Trag mehr Speisen auf einmal',cost:[60,800],val:l=>4+2*l+' Plätze'},
  kessel:{lv:[5,13],n:'Größerer Braukessel',d:'Mehr Bier pro Sud',cost:[180,1500],m:[{t:0,mats:{stein:6}},{t:1,mats:{eisen:10,ziegel:8}}],val:l=>12*2**l+' Krüge'},
@@ -143,7 +143,7 @@ export const reqLvl=t=>Math.max(1,t*10-2);
 
 export const GOALS=[
  {t:'Bewirte 3 Gäste am Tresen',k:'served',n:3,g:20,h:'Dreh dich zum Regal, nimm, was der Gast will, und gib es ihm über den Tresen.'},
- {t:'Lass einen Helden Vorräte holen',k:'goods',n:1,g:25,m:'desk',h:'Alles, was du verkaufst, bringen dir die Helden. Sie stehen am Questpult unter dem Wappen an. Wer zurückkommt, braucht erst eine Mahlzeit und Schlaf.'},
+ {t:'Lass einen Helden Vorräte holen',k:'goods',n:1,g:25,m:'desk',h:'Alles, was du verkaufst, bringen dir die Helden. Sie stehen am Questpult unter dem Wappen an. Wer zurückkommt, muss erst bei dir essen oder trinken.'},
  {t:'Baue dein Wirtshaus auf Stufe 2 aus',k:'lvl',n:2,g:30,h:'Du brauchst genug Ruf, Gold und Bauholz. Holz bringt dir ein Held. Den Ausbau startest du mit Taste 7.'},
  {t:'Baue dein Wirtshaus auf Stufe 5 aus',k:'lvl',n:5,g:120,h:'Gäste und Quests bringen dir Ruf. Ab Stufe 3 braucht dein Haus auch Steine. Welche, siehst du unter Taste 7.'},
  {t:'Baue dein Wirtshaus auf Stufe 10 aus',k:'lvl',n:10,g:400,h:'Dann wird aus der Schänke ein Gasthof, und du kannst die Schmiede errichten.'},

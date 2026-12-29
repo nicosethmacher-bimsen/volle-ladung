@@ -128,8 +128,8 @@ export function serve(u,by=player){
  leaveBar(u);u.hold(u.full);if(u.hero){u.hero.fed=true;u.hero.hunger=false;hooks.log('say',pick(['Damit schaffe ich jeden Drachen!','Das gibt Kraft für die nächste Quest.','Auf Goldhain!']),u.hero.name);if(!sit(u,12))idleHero(u);hooks.refresh()}else if(!sit(u,rnd(35,70)))leave(u);
  stat('served');return true}
 function sit(u,t){const f=seats.filter(s=>!s.u);if(!f.length)return false;const s=pick(f);s.u=u;u.seat=s;u.state='sit';u.wait=t;u.go(s.x,s.z,()=>{u.mode='sit';u.y=.1},s.ry);return true}
-// Nach jeder Quest: essen und schlafen. Erst dann ist ein Held wieder bereit.
-export const zustand=h=>h.hurt?'verletzt':h.hunger?'hungrig':h.mued>0?'müde':'';
+// Gesund zurück: erst essen oder trinken. Verletzt: erst gesund schlafen.
+export const zustand=h=>h.hurt?'verletzt':h.hunger?'hungrig':'';
 function goBed(u){const d=beds.find(d=>!d.u);if(!d)return false;stand(u);d.u=u;u.bed=d;u.state='bed';u.go(...d.b.s,()=>{const b=d.b,y=b.ry;u.mode='lie';u.x=b.x+Math.sin(y)*1.02;u.z=b.z+Math.cos(y)*1.02;u.y=BEDY[d.k]+.27*u.m.h;u.ry=y;u.want=y;W.cover(d.i,d.k,true);hooks.log('sys',`${u.name} legt sich schlafen.`);hooks.refresh()});return true}
 export function healPot(h){if(!h.hurt)return;if(!(S.pots.heil>0))return no('Du hast keinen Heiltrank. '+h.name+' braucht noch etwas Schlaf.');S.pots.heil--;h.hurt=.01;sfx.brew();hooks.toast('',h.name+' trinkt den Heiltrank und steht auf.','ok');hooks.refresh()}
 // ---------- Aufträge: Brett und Handwerkstisch ----------
@@ -222,7 +222,7 @@ export const canSend=h=>!zustand(h)&&!S.quests.some(q=>q.hero===h.id);
 export const isGuild=h=>S.heroes.some(x=>x.id===h.id);
 export function dismiss(h){dropOf(h);const u=unitOf(h);if(u){leaveQ(u);if(u.slot>=0)leaveBar(u);leave(u);u.kind='guest';u.hero=null}for(const g of Object.values(h.gear))S.inv.push(g);S.heroes=S.heroes.filter(x=>x!==h);hooks.refresh()}
 export function sendQuest(h,q){
- const u=unitOf(h);if(!u||!canSend(h))return no(zustand(h)?`${h.name} ist noch ${zustand(h)} und braucht erst ${h.hunger?'eine Mahlzeit':'Schlaf'}.`:'Der Held ist gerade nicht bereit.');const o=D.odds(h,q);
+ const u=unitOf(h);if(!u||!canSend(h))return no(zustand(h)?`${h.name} ist noch ${zustand(h)} und braucht erst ${h.hurt?'Schlaf':'eine Mahlzeit'}.`:'Der Held ist gerade nicht bereit.');const o=D.odds(h,q);
  if(!isGuild(h)&&S.heroes.length>=heroMax())return no('Alle Heldenkammern sind belegt.');
  if(q.reward<o.demand)return no(`${h.name} verlangt mindestens ${o.demand} Gold.`);if(q.reward>S.gold)return no('So viel Gold hast du nicht.');
  for(const p in q.pot)if(q.pot[p]&&!h.bag?.[p]&&!(S.pots[p]>0))return no('Dieser Trank fehlt dir.');
@@ -237,14 +237,14 @@ export function sendQuest(h,q){
 function wear(h,r,n){for(const s of D.FSLOTS){const i=h.gear[s];if(!i)continue;const v=i.d,z=D.dustOf(i)+(i.e?2:0);i.d-=i.e==='bestand'?n/2:n;if(i.d<=0){delete h.gear[s];(r.kaputt=r.kaputt||[]).push(i.n);if(built('verz')){h.staub=(h.staub||0)+z;r.staub=(r.staub||0)+z}hooks.log('bad',`${h.name}: ${i.n} ist zerbrochen.${built('verz')?` ${z} Arkanstaub landen im Beutel.`:''}`)}else if(v>D.WORN&&i.d<=D.WORN)hooks.log('bad',`${h.name}: ${i.n} ist fast kaputt.`)}}
 function finish(q){
  S.quests.splice(S.quests.indexOf(q),1);const h=S.heroes.find(h=>h.id===q.hero);if(!h)return;
- const roll=Math.random(),mn=D.qName(q),zone=D.qZone(q),r={hero:h,q,mn,zone,roll:Math.max(1,Math.ceil(roll*100)),need:Math.round(q.ok*100),loot:[]};h.fed=false;h.hunger=true;h.mued=30+Math.round(q.ql*.4);W.portal();sfx.portal();
+ const roll=Math.random(),mn=D.qName(q),zone=D.qZone(q),r={hero:h,q,mn,zone,roll:Math.max(1,Math.ceil(roll*100)),need:Math.round(q.ok*100),loot:[]};h.fed=false;h.hunger=true;W.portal();sfx.portal();
  const lm=1+(q.pot.glueck?.5:0)+Math.min(1,D.gemVal(h,'smaragd')+D.enchVal(h,'beute')),t=q.good||q.xp?Math.min(5,Math.floor((q.ql-1)/11)):q.t,
   give=f=>{if(q.xp)return;if(q.good){const b=q.good==='bier',v=b?S.hops:(S.stock[q.good]||0),w=Math.round(D.portions(q)*f),n=Math.max(0,Math.min(cap()-v,w));if(b)S.hops+=n;else S.stock[q.good]=v+n;if(n)r.loot.push(`${mn} für ${n} Portionen`);if(n<w)r.loot.push(n?'der Rest passte nicht in den Keller':'nichts mit, der Keller ist voll')}else{const n=Math.floor(q.amt*f);S.mats[q.mat][q.t]+=n;if(n)r.loot.push(`${n} × ${mn}`)}};
  if(roll<q.ok){r.res='ok';wear(h,r,1);give(lm);if(Math.random()<.07){const cl=D.CLASSES[pick(Object.keys(D.CLASSES))],sl=pick(D.FSLOTS),kd=sl==='waffe'?cl.wp:cl.arm,it={id:S.uid++,slot:sl,kind:kd,t:Math.min(t,5),q:ri(0,1)};it.n=D.gearName(sl,kd,it.t);it.d=Math.ceil(D.durMax(it)*.5);S.inv.push(it);r.loot.push('gebraucht: '+it.n)}h.purse=(h.purse||0)+q.reward;if(q.good)stat('goods');if(Math.random()<.18){const p=pick(Object.keys(D.POTIONS));S.pots[p]++;r.loot.push('1 × '+D.POTIONS[p].n)}if(!q.xp&&Math.random()<.3){const m=pick(Object.keys(D.MATS).filter(k=>matOffen(k)&&(k!==q.mat||q.good||S.lvl<5))),k=ri(1,3);S.mats[m][t]+=k;r.loot.push(`${k} × ${D.MATS[m].t[t]}`)}
   if(q.ql>=30&&built('juwelier')){if(Math.random()<.11){const g=pick(Object.keys(D.GEMS));S.gems[g]++;r.rare=D.GEMS[g].n;r.loot.push('1 × '+D.GEMS[g].n)}else if(Math.random()<.025){const g=pick(Object.keys(D.GEMS)),sl=pick(['hals','ring']),it={id:S.uid++,slot:sl,kind:'schmuck',gem:g,t,q:ri(1,3),n:D.jewelName(sl,g,t)};S.inv.push(it);r.rare=it.n;r.loot.push(it.n)}}
   h.done++;const up=xp(h,q,1);r.up=up;r.xp=h.lxp;sfx.win();rep(8+Math.round(q.ql*1.3));stat('won');back(h)}
  else{S.gold+=q.reward;if(roll>1-q.dead){r.res='dead';S.st.lost++;dropOf(h);S.graves.push({n:h.name,l:h.lvl,c:h.cls,z:zone});S.heroes=S.heroes.filter(x=>x!==h);W.portal(true);W.graves(S.graves.slice(-18));sfx.death();hooks.log('bad',`${h.name} ist gefallen: ${zone}, Stufe ${h.lvl}.`)}
-  else{r.res='hurt';wear(h,r,2);h.hurt=75+Math.round(q.ql*.8);h.mued=0;give(.25);r.up=xp(h,q,.35);sfx.no();hooks.log('bad',`${h.name} kehrt verletzt zurück.`);back(h)}}
+  else{r.res='hurt';wear(h,r,2);h.hurt=75+Math.round(q.ql*.8);h.hunger=false;give(.25);r.up=xp(h,q,.35);sfx.no();hooks.log('bad',`${h.name} kehrt verletzt zurück.`);back(h)}}
  if(r.rare){sfx.lvl();hooks.toast('Seltener Fund',`${h.name} hat etwas Besonderes entdeckt: ${r.rare}.`,'lvl')}
  if(r.res==='ok')hooks.log('loot',q.xp?`${h.name} kehrt mit ${r.xp} Erfahrung zurück${r.loot.length?' und bringt '+r.loot.join(', '):''}.`:`${h.name} bringt ${r.loot.join(', ')}.`);
  hooks.result(r);goal();hooks.refresh()}
@@ -253,7 +253,7 @@ function back(h){const u=heroUnit(h,PORTAL.x-.2,PORTAL.z,{ry:-Math.PI/2});u.stat
 function idleHero(u,nach){if(u.kunde)return leave(u);const h=u.hero;if(h.hurt){if(goBed(u))return;if(!sit(u,2)){u.state='hang';u.go(rnd(12.6,18.6),rnd(1.8,4.6))}return}
  const od=S.orders.find(o=>o.hero===h.id&&o.st==='fertig');if(od&&goTisch(u,{k:'holen',o:od}))return;
  if(!nach&&anyCraft()&&isGuild(h)){const a=ausFit(h);if(a&&goTisch(u,{k:'aus',it:a}))return;if(S.orders.length<16){const w=wunsch(h);if(w&&(!w.pot||Math.random()<.4)){goBrett(u,w);return}}}
- if(h.hunger){if(joinBar(u))return}else if(h.mued>0){if(goBed(u))return}else if(joinQ(u))return;if(!sit(u,4)){u.state='hang';u.wait=4;u.go(rnd(12.6,18.6),rnd(1.8,4.6))}}
+ if(h.hunger){if(joinBar(u))return}else if(joinQ(u))return;if(!sit(u,4)){u.state='hang';u.wait=4;u.go(rnd(12.6,18.6),rnd(1.8,4.6))}}
 function recruit(){const h=newHero(),u=heroUnit(h,rnd(-1,1),45.5);u.max=u.pat=150;if(!joinQ(u))u.remove();else hooks.log('sys',`${h.name}, ${D.CLASSES[h.cls].n} der Stufe ${h.lvl}, sucht eine Quest.`)}
 
 // ---------- Handwerk ----------
@@ -293,7 +293,7 @@ export function targets(){
  a.push({k:'desk',p:[DESK.x,1.2,DESK.z],at:[DESK.x,DESK.z-1.1],r:1.2,t:'Questpult öffnen',f:()=>hooks.open('quest')});
  a.push({k:'portal',p:[PORTAL.x,2.3,PORTAL.z],at:[PORTAL.x-3,PORTAL.z],r:2,t:'Laufende Quests ansehen',f:()=>hooks.open('helden')});
  S.graves.slice(-18).forEach((g,i)=>{const[x,z]=gravePos(i);a.push({k:'g'+i,p:[x,.6,z],at:[x,z+1.1],r:.5,t:'Grabstein lesen',f:()=>hooks.toast('Hier ruht '+g.n,`${D.CLASSES[g.c].n}, Stufe ${g.l}. Gefallen: ${g.z}.`,'dead')})});
- for(const u of units){if(u.slot>=0&&u.slot<4&&u.state==='bar')a.push({k:'u'+u.id,u,p:[u.x,1.2,u.z],at:[slotPos(u.slot)[0],-5.35],r:.7,t:`${u.name} bedienen`,f:()=>serve(u)});else if(u.state==='stand'){}else if(u.kunde){}else if(u.hero?.hurt)a.push({k:'u'+u.id,u,p:u.mode==='lie'?[u.bed.b.x,u.y,u.bed.b.z]:[u.x,1.2,u.z],at:u.bed?u.bed.b.s:[u.x,u.z+1.1],r:.6,t:`${u.name} erholt sich noch ${Math.ceil(u.hero.hurt)} Sek. (Heiltrank geben)`,f:()=>healPot(u.hero)});else if(u.hero&&zustand(u.hero)){const L=u.mode==='lie';a.push({k:'u'+u.id,u,p:L?[u.bed.b.x,u.y,u.bed.b.z]:[u.x,1.2,u.z],at:u.bed?u.bed.b.s:[u.x,u.z+1.1],r:.6,t:u.hero.hunger?`${u.name} hat Hunger und kommt gleich an den Tresen`:`${u.name} ruht sich noch ${Math.ceil(u.hero.mued)} Sek. aus`,f:()=>{}})}else if(u.hero)a.push({k:'u'+u.id,u,p:[u.x,1.2,u.z],at:u.state==='quest'?[DESK.x-(0),DESK.z-1.1]:[u.x,u.z+1.1],r:.7,t:`${u.name}: Quest vergeben`,f:()=>hooks.open('quest',u.hero)})}
+ for(const u of units){if(u.slot>=0&&u.slot<4&&u.state==='bar')a.push({k:'u'+u.id,u,p:[u.x,1.2,u.z],at:[slotPos(u.slot)[0],-5.35],r:.7,t:`${u.name} bedienen`,f:()=>serve(u)});else if(u.state==='stand'){}else if(u.kunde){}else if(u.hero?.hurt)a.push({k:'u'+u.id,u,p:u.mode==='lie'?[u.bed.b.x,u.y,u.bed.b.z]:[u.x,1.2,u.z],at:u.bed?u.bed.b.s:[u.x,u.z+1.1],r:.6,t:`${u.name} erholt sich noch ${Math.ceil(u.hero.hurt)} Sek. (Heiltrank geben)`,f:()=>healPot(u.hero)});else if(u.hero&&zustand(u.hero)){const L=u.mode==='lie';a.push({k:'u'+u.id,u,p:L?[u.bed.b.x,u.y,u.bed.b.z]:[u.x,1.2,u.z],at:u.bed?u.bed.b.s:[u.x,u.z+1.1],r:.6,t:u.hero.hunger?`${u.name} hat Hunger und kommt gleich an den Tresen`:u.name,f:()=>{}})}else if(u.hero)a.push({k:'u'+u.id,u,p:[u.x,1.2,u.z],at:u.state==='quest'?[DESK.x-(0),DESK.z-1.1]:[u.x,u.z+1.1],r:.7,t:`${u.name}: Quest vergeben`,f:()=>hooks.open('quest',u.hero)})}
  return a}
 // Handwerk geht nur direkt an der Station
 export const SPOT={forge:['Amboss',FORGE.x-.3,FORGE.z],alch:['Trankkessel',CAULDRON.x,CAULDRON.z],stand:['Handwerkstisch',STAND.x,STAND.z],brett:['Auftragsbrett',BOARD.x,BOARD.z],verz:['Runentisch',ENCH.x,ENCH.z],juw:['Juweliertisch',JEWEL.x,JEWEL.z],kettle:['Braukessel',KETTLE.x,KETTLE.z]};
@@ -326,13 +326,12 @@ export function tick(dt){
   for(const x of hs){const q={good:w.id,amt:clamp(Math.ceil((cap()-have(w.id))/2),4,24),pot:{},reward:0};q.reward=D.odds(x,q).demand;if(D.odds(x,q).dead<.03&&q.reward<S.gold*.5){hooks.log('sys',`Der Quartiermeister schickt ${x.name} los: ${w.g}.`);sendQuest(x,q);break}}}}
  for(const q of[...S.quests])if(q.go&&(q.rem-=dt)<=0)finish(q);
  for(const h of S.heroes)if(h.hurt){const u=unitOf(h);if((h.hurt-=dt*(!u||u.mode==='lie'?1:u.state==='bed'?0:.33))<=0){h.hurt=0;hooks.log('sys',h.name+' ist wieder gesund.');if(u?.state==='bed'){stand(u);idleHero(u)}hooks.refresh()}}
-  else if(h.mued>0&&!h.hunger){const u=unitOf(h),r=!u||u.mode==='lie'?1:u.state==='sit'||u.state==='hang'?.4:0;if((h.mued-=dt*r)<=0){h.mued=0;hooks.log('sys',h.name+' ist ausgeruht und wieder bereit.');if(u?.state==='bed'){stand(u);idleHero(u)}hooks.refresh()}}
  for(const u of[...units]){
   if(u.dead)continue;u.update(dt);if(u.dead)continue;
   if(u.state==='bar'){if(!u.path.length||u.slot>3)u.pat-=dt;if(u.pat<=0){leaveBar(u);if(u.hero){hooks.log('say','Ich habe immer noch Hunger. Ich komme gleich wieder.',u.name);if(!sit(u,6)){u.state='hang';u.wait=5}}else{hooks.log('bad',`${u.name} geht verärgert.`);hooks.float(u,'Zu langsam!','bad');S.rep=Math.max(0,S.rep-3);leave(u)}}}
   else if(u.state==='quest'&&u.pat!==undefined&&!isGuild(u.hero)){u.pat-=dt;if(u.pat<=0){leaveQ(u);hooks.log('say','Dann suche ich mir einen anderen Auftraggeber.',u.name);u.kind='guest';u.hero=null;leave(u)}}
   else if(u.state==='stand')jobAI(u,dt);
-  else if((u.state==='sit'||u.state==='hang')&&!u.path.length&&(u.wait-=dt)<=0){if(!u.hero||u.kunde)leave(u);else if(u.hero.hurt){if(!goBed(u))u.wait=2}else if(u.hero.hunger){if(freeSlot()<0)u.wait=2;else{stand(u);idleHero(u)}}else if(u.hero.mued>0){if(!goBed(u))u.wait=2}else if(u.state==='sit'&&qq.length>=4)u.wait=3;else{stand(u);if(!joinQ(u))idleHero(u)}}}
+  else if((u.state==='sit'||u.state==='hang')&&!u.path.length&&(u.wait-=dt)<=0){if(!u.hero||u.kunde)leave(u);else if(u.hero.hurt){if(!goBed(u))u.wait=2}else if(u.hero.hunger){if(freeSlot()<0)u.wait=2;else{stand(u);idleHero(u)}}else if(u.state==='sit'&&qq.length>=4)u.wait=3;else{stand(u);if(!joinQ(u))idleHero(u)}}}
  for(const h of helpers)helperAI(h,dt);
  player.keys=false}
 export const inQueue=()=>qq.map(u=>u.hero);
@@ -345,7 +344,7 @@ export function reset(s){
  for(const h of S.heroes){h.look.f??=!!h.look.long;h.purse??=h.lvl*12}for(const i of[...S.inv,...S.aus,...S.orders.map(o=>o.it).filter(Boolean),...S.heroes.flatMap(h=>Object.values(h.gear))])if(!i.gem)i.d??=D.durMax(i);applyUpg();showStations();W.graves(S.graves.slice(-18));waresNow();
  // Zeit läuft auch weiter, während das Spiel zu ist
  const away=S.at?clamp((Date.now()-S.at)/1000,0,1e6):0;for(const o of S.orders)if(o.ext)o.due=Math.max(20+Math.random()*20,(o.due||0)-away);for(const q of S.quests){q.go=true;q.rem=Math.max(1+Math.random()*4,q.rem-away)}
- for(const h of S.heroes){h.hurt=Math.max(0,(h.hurt||0)-away);h.mued=Math.max(0,(h.mued||0)-away);if(S.quests.some(q=>q.hero===h.id))continue;const u=heroUnit(h,rnd(-1,1),rnd(9,12));idleHero(u)}
+ for(const h of S.heroes){h.hurt=Math.max(0,(h.hurt||0)-away);delete h.mued;if(S.quests.some(q=>q.hero===h.id))continue;const u=heroUnit(h,rnd(-1,1),rnd(9,12));idleHero(u)}
  for(let i=0;i<1;i++){spawnGuest();const u=units[units.length-1];if(u.kind==='guest'){u.z=5+i*3;u.go(...slotPos(u.slot),null,Math.PI)}}}
-export function away(sec){for(const q of S.quests)if(q.go)q.rem=Math.max(.5,q.rem-sec);if(S.brew)S.brew.rem=Math.max(.5,S.brew.rem-sec);for(const h of S.heroes){if(h.hurt)h.hurt=Math.max(.5,h.hurt-sec);if(h.mued&&!h.hunger)h.mued=Math.max(.5,h.mued-sec)}}
+export function away(sec){for(const q of S.quests)if(q.go)q.rem=Math.max(.5,q.rem-sec);if(S.brew)S.brew.rem=Math.max(.5,S.brew.rem-sec);for(const h of S.heroes){if(h.hurt)h.hurt=Math.max(.5,h.hurt-sec)}}
 export const pack=()=>{const s=JSON.parse(JSON.stringify(S));for(const id of player.tray)s.stock[id]=(s.stock[id]||0)+1;for(const h of helpers)for(const id of h.tray)s.stock[id]=(s.stock[id]||0)+1;for(const h of s.heroes)delete h.bt;s.at=Date.now();return s};
