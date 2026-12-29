@@ -116,7 +116,10 @@ function applyUpg(){W.house(S.lvl);W.crafts(Object.fromEntries(Object.keys(D.CRA
 export const slotPos=i=>[[-6.6,-3.6,-.6,2.4][i%4],i<4?-3.05:-1.75];
 const freeSlot=()=>{const o=[0,1,2,3].sort(()=>Math.random()-.5);for(const i of o)if(!slots[i]&&!slots[i+4])return i;for(const i of o)if(!slots[i+4])return i+4;return-1};
 function makeOrder(max=3){const al=unlocked(),da=al.filter(m=>S.stock[m.id]>0),m=da.length?da:al,n=clamp(ri(1,1+Math.min(max-1,S.lvl/8)),1,max),o=[];for(let i=0;i<n;i++)o.push(m[Math.max(0,m.length-1-Math.floor(Math.random()**1.5*m.length))].id);return o}
-function joinBar(u){const i=freeSlot();if(i<0)return false;slots[i]=u;u.slot=i;u.state='bar';u.order=makeOrder();u.full=[...u.order];u.max=u.pat=(150+u.order.length*25)/pace*(S.upg.barde?1.4:1);u.go(...slotPos(i),null,Math.PI);return true}
+// Hungrige Helden bestellen bunt gemischt: ein bis vier Sachen, Essen und Trinken durcheinander
+function heldOrder(){const al=unlocked(),da=al.filter(m=>S.stock[m.id]>0),r=Math.random(),n=r<.25?1:r<.6?2:r<.87?3:4,left={...S.stock},o=[];
+ for(let i=0;i<n;i++){const l=da.filter(m=>left[m.id]>0);if(!l.length)break;const m=pick(l);left[m.id]--;o.push(m.id)}return o.length?o:[pick(al).id]}
+function joinBar(u){const i=freeSlot();if(i<0)return false;slots[i]=u;u.slot=i;u.state='bar';u.order=u.hero?heldOrder():makeOrder();u.full=[...u.order];u.max=u.pat=(150+u.order.length*25)/pace*(S.upg.barde?1.4:1);u.go(...slotPos(i),null,Math.PI);return true}
 function leaveBar(u){const i=u.slot;if(!(i>=0))return;if(i>=0&&slots[i]===u)slots[i]=null;u.slot=-1;if(i<4&&slots[i+4]){const n=slots[i+4];slots[i+4]=null;slots[i]=n;n.slot=i;n.go(...slotPos(i),null,Math.PI)}}
 const atBar=u=>u.state==='bar'&&u.slot<4&&!u.path.length;
 export function serve(u,by=player){
