@@ -79,6 +79,8 @@ export const WORN=4;
 export const ENCH={schaerfe:{n:'Schärfe',c:'#ff7a3d',d:'mehr Kampfkraft'},bestand:{n:'Beständigkeit',c:'#8fd0ff',d:'nutzt sich halb so schnell ab'},schutz:{n:'Schutz',c:'#ffe27a',d:'weniger Todesrisiko'},beute:{n:'Beutezug',c:'#6fe08a',d:'mehr Beute'}};
 export const enchCost=t=>({staub:2+t,kraut:3});
 export const enchPrice=t=>Math.round(45+(t+1)**2*20);
+// Arbeitslohn, wenn der Held seinen eigenen Arkanstaub mitbringt
+export const enchFee=t=>5+t*5;
 export const dustOf=i=>1+i.q+(i.t>>1);
 export const enchVal=(h,e)=>FSLOTS.reduce((a,s)=>a+(h.gear[s]?.e===e?.05+h.gear[s].t*.01:0),0);
 // 5 Helden zu Beginn, alle 15 Wirtshausstufen 5 weitere
@@ -136,7 +138,7 @@ export const GOALS=[
  {t:'Baue dein Wirtshaus auf Stufe 10 aus',k:'lvl',n:10,g:400,h:'Dann wird aus der Schänke ein Gasthof, und du kannst die Schmiede errichten.'},
  {t:'Errichte die Schmiede',k:'upg',u:'werkS',n:1,g:100,h:'Taste 7, ganz oben unter Hauserweiterungen.'},
  {t:'Schmiede ein Ausrüstungsteil',k:'crafted',n:1,g:80,m:'forge',h:'Stell dich an den Amboss. Du brauchst Erz, Leder oder Stoff.'},
- {t:'Erfülle einen Auftrag vom Brett',k:'sold',n:1,g:120,m:'brett',h:'Helden hängen ihre Wünsche ans Brett in der Werkstatt. Fertige Ware holen sie nach dem Abenteuer am Tisch ab.'},
+ {t:'Erfülle einen Auftrag vom Brett',k:'sold',n:1,g:120,m:'brett',h:'Helden hängen ihre Wünsche ans Brett in der Werkstatt. Fehlt Material, schick jemanden danach. Fertige Ware holen sie nach dem Abenteuer am Tisch ab.'},
  {t:'Bringe einen Helden auf Stufe 20',k:'herolvl',n:20,g:600,h:'Gute Ausrüstung hält ihn am Leben. Sie nutzt sich ab, sorge für Nachschub.'},
  {t:'Baue dein Wirtshaus auf Stufe 20 aus',k:'lvl',n:20,g:2000,h:'Größere Häuser brauchen besseres Holz.'},
  {t:'Errichte die Alchemiestube',k:'upg',u:'werkA',n:1,g:300,h:'Taste 7, ganz oben unter Hauserweiterungen.'},
@@ -144,5 +146,5 @@ export const GOALS=[
  {t:'Baue dein Wirtshaus auf Stufe 30 aus',k:'lvl',n:30,g:5000,h:'Dann kannst du die Juwelierwerkstatt errichten.'},
  {t:'Fertige ein Schmuckstück',k:'jewels',n:1,g:2000,h:'Edelsteine finden Helden selten auf Quests ab Stufe 30.'},
  {t:'Baue dein Wirtshaus auf Stufe 40 aus',k:'lvl',n:40,g:8000,h:'Dann kannst du die Verzauberkammer errichten.'},
- {t:'Verzaubere ein Ausrüstungsteil',k:'ench',n:1,g:3000,h:'Arkanstaub bekommst du, wenn du alte Ausrüstung entzauberst.'},
+ {t:'Verzaubere ein Ausrüstungsteil',k:'ench',n:1,g:3000,h:'Zerbrochene Ausrüstung wird zu Arkanstaub im Beutel des Helden. Damit lässt er sich von dir verzaubern.'},
  {t:'Bringe einen Helden auf Stufe 60',k:'herolvl',n:60,g:8000,h:'Die Drachenzinne wartet.'}];
