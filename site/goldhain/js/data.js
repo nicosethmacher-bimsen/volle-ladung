@@ -45,6 +45,8 @@ export const SLOTS={waffe:'Waffe',kopf:'Kopf',brust:'Brust',fuss:'Füße',hals:'
 export const FSLOTS=['waffe','kopf','brust','fuss'];
 export const GEMS={rubin:{n:'Rubin',c:'#ff4d4d',e:'doppelte Kampfkraft'},smaragd:{n:'Smaragd',c:'#46d86e',e:'mehr Beute'},saphir:{n:'Saphir',c:'#4d8dff',e:'kürzere Reise'},diamant:{n:'Diamant',c:'#e6fbff',e:'weniger Todesrisiko'}};
 export const gemVal=(h,g)=>['hals','ring'].reduce((s,k)=>{const i=h.gear[k];return s+(i&&i.gem===g?(.06+i.t*.015)*QUAL[i.q].m*(k==='hals'?1.4:1):0)},0);
+// Ab wann ein Material als Quest auftaucht: erst nur, was das Haus braucht
+export const MATAB={holz:'',erz:'ab Wirtshaus Stufe 5, weil dein Haus es braucht',stoff:'mit der Schmiede',leder:'mit der Schmiede',kraut:'mit der Alchemiestube'};
 export const RANKS=[[1,'Bretterschänke'],[5,'Dorfschänke'],[10,'Gasthof'],[20,'Großes Wirtshaus'],[30,'Brauhaus'],[45,'Königliches Brauhaus'],[60,'Legende von Goldhain']];
 export const rank=l=>RANKS.filter(r=>l>=r[0]).pop()[1];
 export const KINDS={schwert:'Schwert',bogen:'Bogen',stab:'Stab',platte:'Platte',leder:'Leder',stoff:'Stoff',schmuck:'Schmuck'};
@@ -58,7 +60,7 @@ export const heroName=r=>pick(RACES[r].a)+pick(RACES[r].b);
 
 export const UPG={
  keller:{lv:[3,11,24],n:'Vorratskeller',d:'Mehr Platz für jede Ware',cost:[120,1100,7000],val:l=>[40,80,160,300][l]+' Portionen je Ware'},
- betten:{lv:[4,9,17,26],n:'Weitere Betten',d:'Verletzte Helden schlafen sich hier gesund. Ohne Bett dauert es dreimal so lang',cost:[140,700,2800,7000],val:l=>2+2*l+' Betten'},
+ betten:{lv:[4,12,22],n:'Weitere Betten',d:'Verletzte Helden schlafen sich hier gesund. Ohne Bett dauert es dreimal so lang',cost:[160,1300,5000],val:l=>3+3*l+' Betten'},
  tisch:{lv:[3,8,15],n:'Weitere Tische',d:'Mehr Sitzplätze, mehr Gäste gleichzeitig',cost:[90,700,2600],val:l=>3+l+' Tische'},
  tablett:{lv:[2,9],n:'Größeres Tablett',d:'Trag mehr Speisen auf einmal',cost:[60,800],val:l=>4+2*l+' Plätze'},
  kessel:{lv:[5,13],n:'Größerer Braukessel',d:'Mehr Bier pro Sud',cost:[180,1500],val:l=>12*2**l+' Krüge'},
@@ -146,5 +148,5 @@ export const GOALS=[
  {t:'Baue dein Wirtshaus auf Stufe 30 aus',k:'lvl',n:30,g:5000,h:'Dann kannst du die Juwelierwerkstatt errichten.'},
  {t:'Fertige ein Schmuckstück',k:'jewels',n:1,g:2000,h:'Edelsteine finden Helden selten auf Quests ab Stufe 30.'},
  {t:'Baue dein Wirtshaus auf Stufe 40 aus',k:'lvl',n:40,g:8000,h:'Dann kannst du die Verzauberkammer errichten.'},
- {t:'Verzaubere ein Ausrüstungsteil',k:'ench',n:1,g:3000,h:'Zerbrochene Ausrüstung wird zu Arkanstaub im Beutel des Helden. Damit lässt er sich von dir verzaubern.'},
+ {t:'Verzaubere ein Ausrüstungsteil',k:'ench',n:1,g:3000,h:'Ab jetzt wird zerbrochene Ausrüstung zu Arkanstaub im Beutel des Helden. Damit lässt er sich von dir verzaubern.'},
  {t:'Bringe einen Helden auf Stufe 60',k:'herolvl',n:60,g:8000,h:'Die Drachenzinne wartet.'}];

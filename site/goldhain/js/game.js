@@ -29,21 +29,21 @@ function block(x0,z0,x1,z1,r=.3){for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){cons
 const disc=(cx,cz,R)=>{for(let j=0;j<GH;j++)for(let i=0;i<GW;i++)if(Math.hypot(X0+(i+.5)*CS-cx,Z0+(j+.5)*CS-cz)<R)grid[j*GW+i]=1};
 function buildGrid(){
  grid.fill(0);
- block(-11.4,-8.4,7.8,-6.8,.1);block(7.8,-8.4,20.4,-7.7,.1);block(-11.4,-8,-11,8);block(-11,8.1,-1.7,8.3,.25);block(1.7,8.1,20.2,8.3,.25);block(11.1,-8,11.3,1.15,.25);block(11.1,4.85,11.3,8.2,.25);block(HALL+.1,-8,HALL+.3,1.4,.25);block(HALL+.1,4.6,HALL+.3,8.2,.25);
+ block(-11.4,-8.4,7.8,-6.8,.1);block(7.8,-8.4,20.4,-7.7,.1);block(-11.4,-8,-11,8);block(-11,8.1,-1.7,8.3,.25);block(1.7,8.1,20.2,8.3,.25);block(HALL+.1,-8,HALL+.3,1.4,.25);block(HALL+.1,4.6,HALL+.3,8.2,.25);
  block(-8.6,-4.7,5.2,-3.7,.1);block(-11,-4.6,-8.4,-3.7,.1);disc(KETTLE.x,KETTLE.z,1.35);block(-11,2.1,-9.8,5.1,.2);block(DESK.x-1.4,DESK.z-.5,DESK.x+1.4,DESK.z+.5,.1);
  for(let i=0;i<3+S.upg.tisch;i++)disc(...TABLES[i],1.2);
  block(15.4,-8,15.8,-2.8,.1);block(15.4,5.1,15.8,8.2,.1);for(const x of[11.55,19.65])for(const z of[-2.9,5.2])disc(x,z,.4);
- if(built('schmiede')){block(FORGE.x-1.0,FORGE.z-.3,FORGE.x+.5,FORGE.z+.3,.15);block(11.4,FORGE.z-3.4,15.4,FORGE.z-1.2,.1);disc(FORGE.x+2.1,FORGE.z+.55,.55)}else block(11.4,-8.2,15.6,-2.8,.15);
+ if(built('schmiede')){block(FORGE.x-1.0,FORGE.z-.3,FORGE.x+.5,FORGE.z+.3,.15);block(11.4,FORGE.z-3.4,15.4,FORGE.z-1.2,.1);disc(FORGE.x+2.1,FORGE.z+.55,.55)}else block(11.4,-8.2,15.6,-2.8,.2);
  if(built('juwelier'))block(JEWEL.x-1.5,JEWEL.z-1.2,JEWEL.x+1.5,JEWEL.z+.5,.1);else block(15.6,-8.2,19.9,-2.8,.15);
  if(built('verz')){disc(ENCH.x,ENCH.z,1.35);block(15.8,7.5,17.4,8,.1)}else block(15.6,5.1,19.9,8.2,.15);
- if(!built('alchemie'))block(11.4,5.1,15.6,8.2,.15);
+ if(!built('alchemie'))block(11.4,5.1,15.6,8.2,.2);
  if(built('alchemie')){disc(CAULDRON.x,CAULDRON.z,1.05);block(13.7,7.2,15.5,8,.1)}
  if(anyCraft())block(STAND.x-1.75,STAND.z-.5,STAND.x+1.75,STAND.z+.5,.08);
  for(let i=0;i<=S.upg.betten;i++){const b=BUNKS[i],q=b.ry?[1.15,.5]:[.5,1.15];block(b.x-q[0],b.z-q[1],b.x+q[0],b.z+q[1],.05)}
  if(S.lvl>=20)disc(7.5,21,1.7);if(S.lvl>=5){block(6.2,11.2,8.8,13.8,.1);block(8.3,14.7,10.9,17.3,.1)}
  block(PORTAL.x-.2,PORTAL.z-4,31.5,PORTAL.z+4,.1);disc(PORTAL.x,PORTAL.z-2.6,1);disc(PORTAL.x,PORTAL.z+2.6,1);
  block(-14.1,12.5,-4.9,12.7,.1);block(-14.1,19.3,-4.9,19.5,.1);block(-14.1,12.5,-13.9,19.5,.1);
- for(const[x,z,r]of[[-3.4,9.6,.7],[-4.4,9.5,.7],[-3.9,10.3,.7],[21.2,-2.2,.7],[21.3,-3.3,.8],[21.2,6.6,.8],[4.2,9.5,.8],[2.6,11,.4],[-2.6,16,.4],[2.8,21.5,.4],[21.6,-.6,.4],[24.4,7.4,.4],[4.6,12,.5],[22,27,.8],[-10,25,.8],[-5.45,0,.35],[5.9,0,.35],[19.35,0,.35]])disc(x,z,r)}
+ for(const[x,z,r]of[[-3.4,9.6,.7],[-4.4,9.5,.7],[-3.9,10.3,.7],[21.2,-2.2,.7],[21.3,-3.3,.8],[21.2,6.6,.8],[4.2,9.5,.8],[2.6,11,.4],[-2.6,16,.4],[2.8,21.5,.4],[21.6,-.6,.4],[24.4,7.4,.4],[4.6,12,.5],[22,27,.8],[-10,25,.8],[-5.45,0,.35],[5.9,0,.35],[4.6,12,.5]])disc(x,z,r)}
 function freeCell(c){let[i,j]=c;if(!grid[j*GW+i])return c;for(let r=1;r<14;r++){let b=null,bd=1e9;for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){const a=i+x,q=j+y;if(a<0||q<0||a>=GW||q>=GH||grid[q*GW+a])continue;const d=x*x+y*y;if(d<bd){bd=d;b=[a,q]}}if(b)return b}return c}
 const los=(a,b)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(d/.2);for(let i=1;i<n;i++)if(solid(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n))return false;return true};
 export function findPath(x0,z0,x1,z1){
@@ -84,7 +84,7 @@ const floorY=(x,z)=>(x>-11.2&&x<HALL+.2&&z>-8.2&&z<8.2)?.06:hill(x,z)-.03;
 export function gold(n,u){S.gold+=n;if(n>0){S.st.earned+=n;if(u)hooks.float(u,'+'+n,'gold');sfx.coin()}}
 export function rep(n){const nd=D.repNeed(S.lvl),was=S.rep;S.rep=Math.max(0,Math.min(nd*1.5,S.rep+n));if(was<nd&&S.rep>=nd&&S.lvl<60){sfx.lvl();hooks.toast('Dein Ruf reicht aus','Du kannst das Wirtshaus auf Stufe '+(S.lvl+1)+' ausbauen (Taste 7).','lvl')}goal()}
 export const canHouse=()=>{const c=D.houseCost(S.lvl);return S.lvl<60&&S.rep>=D.repNeed(S.lvl)&&S.gold>=c.gold&&canPay(c.mats,c.t)};
-export function houseUp(){if(!canHouse())return no('Für den Ausbau fehlt noch etwas.');const c=D.houseCost(S.lvl);S.gold-=c.gold;for(const m in c.mats)S.mats[m][c.t]-=c.mats[m];S.rep-=D.repNeed(S.lvl);const r0=D.rank(S.lvl);S.lvl++;const m=MENU.find(m=>m.lvl===S.lvl),r=D.rank(S.lvl);if(m)S.stock[m.id]=(S.stock[m.id]||0)+6;sfx.hammer();setTimeout(()=>sfx.lvl(),350);hooks.toast(r!==r0?r:'Wirtshaus Stufe '+S.lvl,m?`Neu auf der Karte: ${m.n}. Sechs Portionen liegen schon bereit.`:S.lvl%15===0?`Fünf neue Heldenkammern: Jetzt ist Platz für ${heroMax()} Helden.`:'Dein Haus wächst. Mehr Gäste und bessere Preise.','lvl');hooks.log('sys',`Dein Wirtshaus hat Stufe ${S.lvl} erreicht.`);W.house(S.lvl);buildGrid();showStations();goal();hooks.refresh()}
+export function houseUp(){if(!canHouse())return no('Für den Ausbau fehlt noch etwas.');const c=D.houseCost(S.lvl);S.gold-=c.gold;for(const m in c.mats)S.mats[m][c.t]-=c.mats[m];S.rep-=D.repNeed(S.lvl);const r0=D.rank(S.lvl);S.lvl++;const m=MENU.find(m=>m.lvl===S.lvl),r=D.rank(S.lvl);if(m)S.stock[m.id]=(S.stock[m.id]||0)+6;sfx.hammer();setTimeout(()=>sfx.lvl(),350);hooks.toast(r!==r0?r:'Wirtshaus Stufe '+S.lvl,m?`Neu auf der Karte: ${m.n}. Sechs Portionen liegen schon bereit.`:S.lvl%15===0?`Fünf neue Heldenkammern: Jetzt ist Platz für ${heroMax()} Helden.`:'Dein Haus wächst. Mehr Gäste und bessere Preise.','lvl');hooks.log('sys',`Dein Wirtshaus hat Stufe ${S.lvl} erreicht.`);W.house(S.lvl);buildGrid();showStations();if(S.lvl===5)hooks.log('sys','Neu am Questpult: Helden holen jetzt auch Erz.');if(S.lvl===12&&!built('schmiede'))hooks.log('sys','Neu am Questpult: Helden holen jetzt auch Stoff.');goal();hooks.refresh()}
 // Vorrat und Nachschub
 export const cap=()=>[40,80,160,300][S.upg.keller];
 export const have=id=>id==='bier'?S.hops:(S.stock[id]||0);
@@ -107,10 +107,10 @@ export function putBack(i){const id=player.tray.splice(i,1)[0];if(id)S.stock[id]
 const no=t=>{sfx.no();hooks.toast('',t,'no');return false};
 export const brewSize=()=>12*2**S.upg.kessel;
 export function brewStart(auto){if(S.brew)return auto?0:no('Der Kessel ist schon in Betrieb.');const n=Math.min(brewSize(),S.hops,cap()-(S.stock.bier||0));if(n<=0)return auto?0:no(S.hops?'Dein Bierlager ist voll.':'Dir fehlt Hopfen. Schick einen Helden danach.');S.hops-=n;S.brew={rem:22,max:22,n};if(!auto){sfx.brew();hooks.toast('',`Der Sud kocht: ${n} Krüge.`,'ok')}hooks.refresh();return true}
-export function upgrade(k){const u=UPG[k],l=S.upg[k],c=u.cost[l];if(c===undefined)return;if(S.lvl<u.lv[l])return no('Dafür brauchst du Wirtshaus Stufe '+u.lv[l]+'.');const mm=u.m?.[l];if(mm&&!canPay(mm.mats,mm.t))return no('Dir fehlt Baumaterial.');if(S.gold<c)return no('Dafür fehlt dir Gold.');S.gold-=c;if(mm)for(const m in mm.mats)S.mats[m][mm.t]-=mm.mats[m];S.upg[k]++;sfx.lvl();applyUpg();hooks.toast(u.n,u.bau?'Die Bretter sind weg, dein neuer Werkraum ist fertig.':u.val(S.upg[k]),'lvl');goal();hooks.refresh()}
-function applyUpg(){W.house(S.lvl);W.crafts(Object.fromEntries(Object.keys(D.CRAFTS).map(k=>[k,built(k)])));W.tables.forEach((t,i)=>t.visible=i<3+S.upg.tisch);const old=seats;seats=[];for(let i=0;i<3+S.upg.tisch;i++)for(let k=0;k<4;k++){const a=k*Math.PI/2+.785,[x,z]=TABLES[i];seats.push(old[i*4+k]||{x:x+Math.cos(a)*1.45,z:z+Math.sin(a)*1.45,ry:Math.atan2(-Math.cos(a),-Math.sin(a)),u:null})}W.beds(1+S.upg.betten);for(let i=beds.length/2;i<=S.upg.betten;i++)for(let k=0;k<2;k++)beds.push({i,k,b:BUNKS[i],u:null});buildGrid();
+export function upgrade(k){const u=UPG[k],l=S.upg[k],c=u.cost[l];if(c===undefined)return;if(S.lvl<u.lv[l])return no('Dafür brauchst du Wirtshaus Stufe '+u.lv[l]+'.');const mm=u.m?.[l];if(mm&&!canPay(mm.mats,mm.t))return no('Dir fehlt Baumaterial.');if(S.gold<c)return no('Dafür fehlt dir Gold.');S.gold-=c;if(mm)for(const m in mm.mats)S.mats[m][mm.t]-=mm.mats[m];S.upg[k]++;sfx.lvl();applyUpg();hooks.toast(u.n,u.bau?'Der Werkraum ist fertig. '+{schmiede:'Neue Quests: Leder und Stoff.',alchemie:'Neue Quests: Kräuter.',juwelier:'Helden finden ab jetzt Edelsteine auf Quests ab Stufe 30.',verz:'Zerbrochene Ausrüstung wird ab jetzt zu Arkanstaub.'}[u.bau]:u.val(S.upg[k]),'lvl');goal();hooks.refresh()}
+function applyUpg(){W.house(S.lvl);W.crafts(Object.fromEntries(Object.keys(D.CRAFTS).map(k=>[k,built(k)])));W.tables.forEach((t,i)=>t.visible=i<3+S.upg.tisch);const old=seats;seats=[];for(let i=0;i<3+S.upg.tisch;i++)for(let k=0;k<4;k++){const a=k*Math.PI/2+.785,[x,z]=TABLES[i];seats.push(old[i*4+k]||{x:x+Math.cos(a)*1.45,z:z+Math.sin(a)*1.45,ry:Math.atan2(-Math.cos(a),-Math.sin(a)),u:null})}W.beds(1+S.upg.betten);for(let i=beds.length/3;i<=S.upg.betten;i++)for(let k=0;k<3;k++)beds.push({i,k,b:BUNKS[i],u:null});buildGrid();
  while(helpers.length<S.upg.hilfe){const i=helpers.length,u=new Unit('helper',Ch.maidChar(i),-6+i*3,-5.4,{name:['Marlies','Dorle','Finja'][i],sp:2.5+i*.2,wait:1});helpers.push(u)}
- if(S.upg.barde&&!bard)bard=new Unit('bard',Ch.bardChar(),-9.4,-2,{name:'Lautenspieler Veit',mode:'lute',ry:2.4,want:2.4})}
+ if(S.upg.barde&&!bard)bard=new Unit('bard',Ch.bardChar(),-9.3,-2.7,{name:'Lautenspieler Veit',mode:'lute',ry:2.4,want:2.4})}
 
 // ---------- Gäste am Tresen ----------
 export const slotPos=i=>[[-6.6,-3.6,-.6,2.4][i%4],i<4?-3.05:-1.75];
@@ -167,7 +167,7 @@ function makeWish(h,nur){const g=isGuild(h),C=D.CLASSES[h.cls],ok=w=>moeglich(w)
 const ausFit=h=>S.aus.filter(i=>fits(h,i)&&h.lvl>=D.reqLvl(i.t)&&(D.gearBonus(i)>D.gearBonus(h.gear[i.slot])||(!i.gem&&worn(h.gear[i.slot])))&&(!isGuild(h)||h.purse>=D.gearPrice(i))&&!units.some(u=>u.jb?.it===i))[0];
 function leaveStand(u){const i=sq.indexOf(u);if(i>=0)sq[i]=null;u.jb=null}
 function goTisch(u,jb){const i=sq.indexOf(null);if(i<0)return false;stand(u);sq[i]=u;u.state='stand';u.jb=jb;u.act=1.8;u.go(...sPos(i),null,Math.PI);return true}
-function goBrett(u,w){stand(u);u.state='stand';u.jb={k:'brett',w};u.act=2.4;u.go(BOARD.x+1.0,BOARD.z+rnd(-.7,.7),()=>{u.mode='work'},-Math.PI/2)}
+function goBrett(u,w){stand(u);u.state='stand';u.jb={k:'brett',w};u.act=2.4;u.go(BOARD.x-1.0,BOARD.z+rnd(-.7,.7),()=>{u.mode='work'},Math.PI/2)}
 const drop=o=>{S.orders.splice(S.orders.indexOf(o),1);if(o.it)S.inv.push(o.it);if(o.st==='fertig'){if(o.w.pot)S.pots[o.w.pot]+=o.w.n;if(o.w.ench){const n=D.enchCost(o.w.t).staub,h=oHero(o);if(o.w.own&&h)h.staub=(h.staub||0)+n;else S.staub+=n}}waresNow()};
 export function dropOf(h){for(const o of S.orders.filter(o=>o.hero===h.id))drop(o)}
 export function unfill(o){if(o.st!=='fertig')return;if(o.it){S.inv.push(o.it);o.it=null}else if(o.w.pot)S.pots[o.w.pot]+=o.w.n;else return;o.st='offen';o.halt=1;waresNow();hooks.refresh()}
@@ -233,14 +233,14 @@ export function sendQuest(h,q){
  u.go(PORTAL.x-1.8,PORTAL.z,()=>u.go(PORTAL.x+.1,PORTAL.z,()=>{W.portal();sfx.portal();u.remove();const k=S.quests.find(k=>k.hero===h.id);if(k)k.go=true;hooks.log('sys',`${h.name} betritt das Portal. Ziel: ${D.qZone(q)}.`)}));
  stat('sent');hooks.refresh();return true}
 // Ausrüstung nutzt sich ab und geht irgendwann kaputt
-function wear(h,r,n){for(const s of D.FSLOTS){const i=h.gear[s];if(!i)continue;const v=i.d,z=D.dustOf(i)+(i.e?2:0);i.d-=i.e==='bestand'?n/2:n;if(i.d<=0){delete h.gear[s];(r.kaputt=r.kaputt||[]).push(i.n);h.staub=(h.staub||0)+z;r.staub=(r.staub||0)+z;hooks.log('bad',`${h.name}: ${i.n} ist zerbrochen. ${z} Arkanstaub landen im Beutel.`)}else if(v>D.WORN&&i.d<=D.WORN)hooks.log('bad',`${h.name}: ${i.n} ist fast kaputt.`)}}
+function wear(h,r,n){for(const s of D.FSLOTS){const i=h.gear[s];if(!i)continue;const v=i.d,z=D.dustOf(i)+(i.e?2:0);i.d-=i.e==='bestand'?n/2:n;if(i.d<=0){delete h.gear[s];(r.kaputt=r.kaputt||[]).push(i.n);if(built('verz')){h.staub=(h.staub||0)+z;r.staub=(r.staub||0)+z}hooks.log('bad',`${h.name}: ${i.n} ist zerbrochen.${built('verz')?` ${z} Arkanstaub landen im Beutel.`:''}`)}else if(v>D.WORN&&i.d<=D.WORN)hooks.log('bad',`${h.name}: ${i.n} ist fast kaputt.`)}}
 function finish(q){
  S.quests.splice(S.quests.indexOf(q),1);const h=S.heroes.find(h=>h.id===q.hero);if(!h)return;
  const roll=Math.random(),mn=D.qName(q),zone=D.qZone(q),r={hero:h,q,mn,zone,roll:Math.max(1,Math.ceil(roll*100)),need:Math.round(q.ok*100),loot:[]};h.fed=false;W.portal();sfx.portal();
  const lm=1+(q.pot.glueck?.5:0)+Math.min(1,D.gemVal(h,'smaragd')+D.enchVal(h,'beute')),t=q.good?Math.min(5,Math.floor((q.ql-1)/11)):q.t,
   give=f=>{if(q.good){const b=q.good==='bier',v=b?S.hops:(S.stock[q.good]||0),w=Math.round(D.portions(q)*f),n=Math.max(0,Math.min(cap()-v,w));if(b)S.hops+=n;else S.stock[q.good]=v+n;if(n)r.loot.push(`${mn} für ${n} Portionen`);if(n<w)r.loot.push(n?'der Rest passte nicht in den Keller':'nichts mit, der Keller ist voll')}else{const n=Math.floor(q.amt*f);S.mats[q.mat][q.t]+=n;if(n)r.loot.push(`${n} × ${mn}`)}};
- if(roll<q.ok){r.res='ok';wear(h,r,1);give(lm);if(Math.random()<.07){const cl=D.CLASSES[pick(Object.keys(D.CLASSES))],sl=pick(D.FSLOTS),kd=sl==='waffe'?cl.wp:cl.arm,it={id:S.uid++,slot:sl,kind:kd,t:Math.min(t,5),q:ri(0,1)};it.n=D.gearName(sl,kd,it.t);it.d=Math.ceil(D.durMax(it)*.5);S.inv.push(it);r.loot.push('gebraucht: '+it.n)}h.purse=(h.purse||0)+q.reward;if(q.good)stat('goods');if(Math.random()<.18){const p=pick(Object.keys(D.POTIONS));S.pots[p]++;r.loot.push('1 × '+D.POTIONS[p].n)}if(Math.random()<.3){const m=pick(Object.keys(D.MATS).filter(k=>k!==q.mat||q.good)),k=ri(1,3);S.mats[m][t]+=k;r.loot.push(`${k} × ${D.MATS[m].t[t]}`)}
-  if(q.ql>=30){if(Math.random()<.11){const g=pick(Object.keys(D.GEMS));S.gems[g]++;r.rare=D.GEMS[g].n;r.loot.push('1 × '+D.GEMS[g].n)}else if(Math.random()<.025){const g=pick(Object.keys(D.GEMS)),sl=pick(['hals','ring']),it={id:S.uid++,slot:sl,kind:'schmuck',gem:g,t,q:ri(1,3),n:D.jewelName(sl,g,t)};S.inv.push(it);r.rare=it.n;r.loot.push(it.n)}}
+ if(roll<q.ok){r.res='ok';wear(h,r,1);give(lm);if(Math.random()<.07){const cl=D.CLASSES[pick(Object.keys(D.CLASSES))],sl=pick(D.FSLOTS),kd=sl==='waffe'?cl.wp:cl.arm,it={id:S.uid++,slot:sl,kind:kd,t:Math.min(t,5),q:ri(0,1)};it.n=D.gearName(sl,kd,it.t);it.d=Math.ceil(D.durMax(it)*.5);S.inv.push(it);r.loot.push('gebraucht: '+it.n)}h.purse=(h.purse||0)+q.reward;if(q.good)stat('goods');if(Math.random()<.18){const p=pick(Object.keys(D.POTIONS));S.pots[p]++;r.loot.push('1 × '+D.POTIONS[p].n)}if(Math.random()<.3){const m=pick(Object.keys(D.MATS).filter(k=>matOffen(k)&&(k!==q.mat||q.good||S.lvl<5))),k=ri(1,3);S.mats[m][t]+=k;r.loot.push(`${k} × ${D.MATS[m].t[t]}`)}
+  if(q.ql>=30&&built('juwelier')){if(Math.random()<.11){const g=pick(Object.keys(D.GEMS));S.gems[g]++;r.rare=D.GEMS[g].n;r.loot.push('1 × '+D.GEMS[g].n)}else if(Math.random()<.025){const g=pick(Object.keys(D.GEMS)),sl=pick(['hals','ring']),it={id:S.uid++,slot:sl,kind:'schmuck',gem:g,t,q:ri(1,3),n:D.jewelName(sl,g,t)};S.inv.push(it);r.rare=it.n;r.loot.push(it.n)}}
   h.done++;const up=xp(h,q,1);r.up=up;sfx.win();rep(8+Math.round(q.ql*1.3));stat('won');back(h)}
  else{S.gold+=q.reward;if(roll>1-q.dead){r.res='dead';S.st.lost++;dropOf(h);S.graves.push({n:h.name,l:h.lvl,c:h.cls,z:zone});S.heroes=S.heroes.filter(x=>x!==h);W.portal(true);W.graves(S.graves.slice(-18));sfx.death();hooks.log('bad',`${h.name} ist gefallen: ${zone}, Stufe ${h.lvl}.`)}
   else{r.res='hurt';wear(h,r,2);h.hurt=75+Math.round(q.ql*.8);give(.25);r.up=xp(h,q,.35);sfx.no();hooks.log('bad',`${h.name} kehrt verletzt zurück.`);back(h)}}
@@ -256,6 +256,12 @@ function idleHero(u,nach){if(u.kunde)return leave(u);const h=u.hero;if(h.hurt){i
 function recruit(){const h=newHero(),u=heroUnit(h,rnd(-1,1),45.5);u.max=u.pat=150;if(!joinQ(u))u.remove();else hooks.log('sys',`${h.name}, ${D.CLASSES[h.cls].n} der Stufe ${h.lvl}, sucht eine Quest.`)}
 
 // ---------- Handwerk ----------
+// Freigeschaltete Questarten: am Anfang nur Waren und Baumaterial fürs Haus
+export const matOffen=k=>k==='holz'||(k==='erz'?S.lvl>=5||built('schmiede'):k==='stoff'?built('schmiede')||S.lvl>=12:k==='leder'?built('schmiede'):built('alchemie')||built('verz'));
+export const sorteMax=()=>Math.min(5,Math.max(1+Math.floor(S.lvl/9),S.upg.schmiede+(built('schmiede')?1:0)));
+// Was das Haus als Nächstes braucht: nächste Stufe und Werkräume, die bald möglich sind
+export function hausbedarf(){const L={},add=(c,t)=>{for(const m in c){const k=m+t;(L[k]=L[k]||{m,t,n:0}).n+=c[m]}};if(S.lvl<60){const c=D.houseCost(S.lvl);add(c.mats,c.t)}for(const k in D.UPG){const u=D.UPG[k];if(u.bau&&!S.upg[k]&&S.lvl>=u.lv[0])add(u.m[0].mats,u.m[0].t)}
+ return Object.values(L).filter(x=>matOffen(x.m)).map(x=>({...x,da:S.mats[x.m][x.t],in:matIn(x.m,x.t)}))}
 export const canPay=(r,t)=>Object.entries(r).every(([m,n])=>S.mats[m][t]>=n);
 export function payCraft(slot,kind,t){const r=D.recipe(slot,kind,t);if(!canPay(r,t))return no('Dir fehlt Material.');for(const m in r)S.mats[m][t]-=r[m];return true}
 export function craft(slot,kind,t,q){const it={id:S.uid++,slot,kind,t,q,n:D.gearName(slot,kind,t)};it.d=D.durMax(it);S.inv.push(it);stat('crafted');rep(6+t*8+q*4);hooks.log('loot',`Geschmiedet: ${it.n} (${D.QUAL[q].n}).`);it.fuer=undefined;const o=autoFill(it);if(o)return{...it,fuer:oHero(o)?.name};return it}
@@ -279,7 +285,7 @@ export function targets(){
  if(built('schmiede'))a.push({k:'forge',p:[FORGE.x-.3,1,FORGE.z],at:[FORGE.x-.3,FORGE.z+1.1],r:1.2,t:'Am Amboss schmieden',f:()=>hooks.open('schmiede')});
  for(const[k,x,z]of[['schmiede',13.57,-2.9],['juwelier',17.63,-2.9],['alchemie',13.57,5.2],['verz',17.63,5.2]])if(!built(k))a.push({k:'zu'+k,p:[x,1.9,z],at:[x,z+(z<0?1:-1)],r:1.1,t:`${D.UPG[D.CRAFTS[k].u].n} errichten (ab Stufe ${D.CRAFTS[k].lv})`,f:()=>hooks.open('ausbau')});
  if(built('verz'))a.push({k:'verz',p:[ENCH.x,1.3,ENCH.z],at:[ENCH.x-.2,ENCH.z-1.75],r:1.1,t:'Verzaubern',f:()=>hooks.open('verz')});
- if(anyCraft())a.push({k:'brett',p:[BOARD.x,1.9,BOARD.z],at:[BOARD.x+1.3,BOARD.z],r:1.2,t:`Auftragsbrett lesen (${S.orders.filter(o=>o.st==='offen').length} offen)`,f:()=>hooks.open('auftraege')});
+ if(anyCraft())a.push({k:'brett',p:[BOARD.x,1.9,BOARD.z],at:[BOARD.x-1.3,BOARD.z],r:1.2,t:`Auftragsbrett lesen (${S.orders.filter(o=>o.st==='offen').length} offen)`,f:()=>hooks.open('auftraege')});
  if(built('juwelier'))a.push({k:'juw',p:[JEWEL.x,1.1,JEWEL.z],at:[JEWEL.x,JEWEL.z+1.4],r:1.2,t:'Schmuck fertigen',f:()=>hooks.open('juwelier')});
  if(anyCraft())a.push({k:'stand',p:[STAND.x,1.15,STAND.z],at:[STAND.x,STAND.z-1.15],r:1.1,t:'Handwerkstisch',f:()=>hooks.open('auftraege')});
  if(built('alchemie'))a.push({k:'alch',p:[CAULDRON.x,1,CAULDRON.z],at:[CAULDRON.x,CAULDRON.z-1.6],r:1.1,t:'Tränke brauen',f:()=>hooks.open('alchemie')});
@@ -297,7 +303,7 @@ export function moveKeys(dx,dz,dt){const u=player;u.stop();u.want=undefined;u.ke
 // Nicht durch Leute hindurchlaufen
 export function bump(){const p=player;for(const u of units){if(u===p||u.kind==='helper'||u.mode==='sit'||u.mode==='lie')continue;const dx=p.x-u.x,dz=p.z-u.z,d=Math.hypot(dx,dz);if(d<.7&&d>.01){const x=u.x+dx/d*.7,z=u.z+dz/d*.7;if(!solid(x,z)){p.x=x;p.z=z}}}}
 // Freie Sicht durch die Türen, sonst verdecken Wände
-export function sees(x0,z0,x1,z1){const W=[['z',-8.2,-11.2,HALL+.2,null],['z',8.2,-11.2,HALL+.2,[-1.6,1.6]],['x',-11.2,-8.2,8.2,null],['x',11.2,-8.2,8.2,[1.2,4.8]],['x',HALL+.2,-8.2,8.2,[1.5,4.5]],['x',15.6,-8.2,-2.9,null],['x',15.6,5.2,8.2,null]];for(const[a,w,lo,hi,g]of W){const p=a==='z'?z0:x0,q=a==='z'?z1:x1;if((p-w)*(q-w)>=0)continue;const t=(w-p)/(q-p),u=a==='z'?x0+(x1-x0)*t:z0+(z1-z0)*t;if(u>lo&&u<hi&&!(g&&u>g[0]&&u<g[1]))return false}return true}
+export function sees(x0,z0,x1,z1){const W=[['z',-8.2,-11.2,HALL+.2,null],['z',8.2,-11.2,HALL+.2,[-1.6,1.6]],['x',-11.2,-8.2,8.2,null],['x',HALL+.2,-8.2,8.2,[1.5,4.5]],['x',15.6,-8.2,-2.9,null],['x',15.6,5.2,8.2,null]];for(const[a,w,lo,hi,g]of W){const p=a==='z'?z0:x0,q=a==='z'?z1:x1;if((p-w)*(q-w)>=0)continue;const t=(w-p)/(q-p),u=a==='z'?x0+(x1-x0)*t:z0+(z1-z0)*t;if(u>lo&&u<hi&&!(g&&u>g[0]&&u<g[1]))return false}return true}
 
 // ---------- Takt ----------
 function helperAI(u,dt){
@@ -330,8 +336,8 @@ export function tick(dt){
 export const inQueue=()=>qq.map(u=>u.hero);
 export function boot(low){W=makeWorld(low);scene=W.scene;player=new Unit('player',Ch.keeperChar(),0,-5.4,{sp:4.7,ry:0,want:0,name:'Du'});reset(fresh())}
 export function reset(s){
- for(const u of[...units])if(u!==player)u.remove();helpers=[];bard=null;slots=Array(8).fill(null);qq=[];sq=[null,null,null];seats=[];beds=[];for(let i=0;i<5;i++)for(let k=0;k<2;k++)W.cover(i,k,false);player.stop();player.x=0;player.z=-5.4;player.tray=[];player.showTray();
- const f=fresh();S={...f,...s,upg:{...f.upg,...s.upg},st:{...f.st,...s.st},stock:{...f.stock,...s.stock},pots:{...f.pots,...s.pots},mats:{...f.mats,...s.mats},gems:{...f.gems,...s.gems}};tGuest=24/pace;tHero=S.heroes.length?40:30;
+ for(const u of[...units])if(u!==player)u.remove();helpers=[];bard=null;slots=Array(8).fill(null);qq=[];sq=[null,null,null];seats=[];beds=[];for(let i=0;i<4;i++)for(let k=0;k<3;k++)W.cover(i,k,false);player.stop();player.x=0;player.z=-5.4;player.tray=[];player.showTray();
+ const f=fresh();S={...f,...s,upg:{...f.upg,...s.upg,betten:Math.min(3,s.upg?.betten||0)},st:{...f.st,...s.st},stock:{...f.stock,...s.stock},pots:{...f.pots,...s.pots},mats:{...f.mats,...s.mats},gems:{...f.gems,...s.gems}};tGuest=24/pace;tHero=S.heroes.length?40:30;
  if(s.v&&(s.gv||0)<4){S.gv=4;if(s.st?.crafted||s.upg?.schmiede)S.upg.werkS=1;if(s.st?.brewed||s.upg?.alchemie)S.upg.werkA=1;S.goal=0;S.gb=0;for(let g=goalNow();g&&g.v>=g.n;g=goalNow())S.goal++}
  if(S.upg.held){S.gold+=[0,150,1350,7350][S.upg.held]||0;S.upg.held=0}
  for(const h of S.heroes){h.look.f??=!!h.look.long;h.purse??=h.lvl*12}for(const i of[...S.inv,...S.aus,...S.orders.map(o=>o.it).filter(Boolean),...S.heroes.flatMap(h=>Object.values(h.gear))])if(!i.gem)i.d??=D.durMax(i);applyUpg();showStations();W.graves(S.graves.slice(-18));waresNow();
